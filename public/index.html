@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
     <style>
         /* =========================================================
@@ -145,7 +146,6 @@
             }
         }
 
-        /* Individual Sculpture Positions */
         .sc-sticky   { top: 13%; left: 3%;   --dur: 15s; --delay: -2s; --rot-start: -9deg; --rot-mid: 2deg;  --rot-end: -5deg; }
         .sc-pen      { top: 18%; right: 4%;  --dur: 17s; --delay: -5s; --rot-start: 12deg; --rot-mid: 22deg; --rot-end: 10deg; }
         .sc-pin      { top: 52%; left: 2.5%; --dur: 13s; --delay: -1s; --rot-start: -14deg;--rot-mid: -4deg; --rot-end: -10deg; }
@@ -628,7 +628,6 @@
             opacity: 1;
         }
 
-        /* Note Composer Card */
         .composer-card {
             max-width: 840px;
             margin: 0 auto 34px;
@@ -779,7 +778,7 @@
         }
 
         /* =========================================================
-           Filter & Sort Bar
+           Filter, Selection, Export & Sort Bar
            ========================================================= */
         .controls-bar {
             display: flex;
@@ -845,6 +844,75 @@
             color: #FFFFFF;
         }
 
+        .controls-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .export-toolbar-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #065F46;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            padding: 7px 13px;
+            border-radius: 999px;
+            box-shadow: 0 3px 10px rgba(6, 95, 70, 0.06);
+            transition: all 0.22s ease;
+        }
+
+        .export-toolbar-btn svg {
+            width: 13px;
+            height: 13px;
+            flex-shrink: 0;
+        }
+
+        .export-toolbar-btn:hover {
+            background: linear-gradient(135deg, rgba(204, 245, 221, 0.95), rgba(255, 255, 255, 0.96));
+            color: #047857;
+            border-color: rgba(16, 185, 129, 0.45);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.16);
+        }
+
+        .export-toolbar-btn.is-active-selection {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: #FFFFFF;
+            border-color: rgba(255, 255, 255, 0.55);
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.26);
+        }
+
+        .export-toolbar-btn.wa-toolbar-btn {
+            color: #15803D;
+            background: rgba(220, 252, 231, 0.85);
+            border-color: rgba(34, 197, 94, 0.35);
+        }
+
+        .export-toolbar-btn.wa-toolbar-btn:hover {
+            background: linear-gradient(135deg, #22C55E, #16A34A);
+            color: #FFFFFF;
+            border-color: rgba(255, 255, 255, 0.55);
+            box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
+        }
+
+        .toolbar-count-pill {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.16);
+            color: inherit;
+        }
+
+        .export-toolbar-btn.is-active-selection .toolbar-count-pill,
+        .export-toolbar-btn.wa-toolbar-btn:hover .toolbar-count-pill {
+            background: rgba(255, 255, 255, 0.26);
+        }
+
         .sort-wrap {
             display: flex;
             align-items: center;
@@ -887,7 +955,16 @@
             padding: 24px 24px 20px;
             transform-style: preserve-3d;
             transition: transform 0.22s ease-out, border-color 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease;
-            animation: cardEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: cardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .note-crystal:hover {
+            border-color: rgba(255, 255, 255, 0.98);
+            box-shadow:
+                0 24px 52px rgba(6, 95, 70, 0.16),
+                -4px 0 24px rgba(110, 231, 183, 0.16),
+                4px 0 24px rgba(16, 185, 129, 0.12),
+                inset 0 2px 2px rgba(255, 255, 255, 1);
         }
 
         .note-crystal.is-pinned-card {
@@ -899,41 +976,44 @@
                 inset 0 -2px 6px rgba(16, 185, 129, 0.18);
         }
 
-        @keyframes cardEnter {
-            from {
-                opacity: 0;
-                transform: translateY(18px) scale(0.97);
-                filter: blur(6px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-                filter: blur(0);
-            }
+        .note-crystal.is-selected-card {
+            border-color: rgba(16, 185, 129, 0.95);
+            box-shadow:
+                0 20px 46px rgba(5, 150, 105, 0.22),
+                0 0 0 2.5px rgba(16, 185, 129, 0.42),
+                inset 0 2px 2px rgba(255, 255, 255, 1);
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.78) 0%,
+                rgba(220, 252, 231, 0.56) 55%,
+                rgba(167, 243, 208, 0.44) 100%
+            );
         }
 
         .note-crystal.is-leaving {
             opacity: 0;
-            transform: scale(0.92) translateY(10px);
-            pointer-events: none;
+            transform: scale(0.92) translateY(12px);
         }
 
-        .note-crystal > .note-inner {
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .note-inner {
             position: relative;
             z-index: 2;
             display: flex;
             flex-direction: column;
-            height: 100%;
             justify-content: space-between;
-        }
-
-        .note-crystal:hover {
-            border-color: rgba(255, 255, 255, 0.98);
-            box-shadow:
-                0 24px 52px rgba(6, 95, 70, 0.16),
-                -6px 0 26px rgba(110, 231, 183, 0.24),
-                6px 0 26px rgba(16, 185, 129, 0.16),
-                inset 0 2px 2px rgba(255, 255, 255, 1);
+            height: 100%;
+            gap: 18px;
         }
 
         .note-meta-top {
@@ -941,60 +1021,90 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .note-badges {
             display: flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
             flex-wrap: wrap;
+        }
+
+        .note-select-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1.5px solid rgba(16, 185, 129, 0.45);
+            color: transparent;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .note-select-btn:hover {
+            border-color: #059669;
+            background: rgba(255, 255, 255, 0.96);
+            transform: scale(1.06);
+        }
+
+        .note-select-btn.is-checked {
+            background: linear-gradient(135deg, #10B981, #059669);
+            border-color: #059669;
+            color: #FFFFFF;
+            box-shadow: 0 4px 10px rgba(5, 150, 105, 0.30);
+        }
+
+        .note-select-btn svg {
+            width: 14px;
+            height: 14px;
         }
 
         .note-category-badge {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 600;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
             color: #065F46;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(204, 245, 221, 0.78));
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(204, 245, 221, 0.65));
             border: 1px solid rgba(255, 255, 255, 0.92);
-            padding: 4px 11px;
+            padding: 4px 10px;
             border-radius: 999px;
         }
 
         .note-category-badge svg {
             width: 12px;
             height: 12px;
+            color: #059669;
         }
 
         .pin-indicator {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 11px;
-            font-weight: 600;
-            color: #047857;
-            background: rgba(167, 243, 208, 0.72);
-            border: 1px solid rgba(16, 185, 129, 0.38);
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #FFFFFF;
+            background: linear-gradient(135deg, #10B981, #047857);
             padding: 3px 9px;
             border-radius: 999px;
+            box-shadow: 0 3px 8px rgba(5, 150, 105, 0.25);
         }
 
         .note-timestamp {
             font-size: 11.5px;
-            color: rgba(45, 79, 62, 0.65);
+            color: rgba(45, 79, 62, 0.68);
             white-space: nowrap;
         }
 
         .note-title {
             font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: 27px;
+            font-size: 26px;
             font-weight: 600;
-            line-height: 1.2;
+            line-height: 1.22;
             color: #0B2217;
             margin-bottom: 10px;
             word-break: break-word;
@@ -1002,98 +1112,123 @@
 
         .note-body {
             font-size: 14.5px;
-            color: #2D4F3E;
             line-height: 1.7;
+            color: rgba(11, 34, 23, 0.82);
             white-space: pre-wrap;
             word-break: break-word;
-            margin-bottom: 22px;
         }
 
         .note-actions {
             display: flex;
             align-items: center;
-            justify-content: flex-end;
-            gap: 7px;
+            justify-content: flex-start;
+            gap: 8px;
+            flex-wrap: wrap;
             padding-top: 14px;
             border-top: 1px solid rgba(11, 34, 23, 0.08);
-            opacity: 0.82;
-            transition: opacity 0.25s ease;
-        }
-
-        .note-crystal:hover .note-actions {
-            opacity: 1;
         }
 
         .icon-action-btn {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
             gap: 5px;
-            padding: 7px 11px;
-            border-radius: 999px;
             font-size: 12px;
-            font-weight: 500;
+            font-weight: 600;
             color: #2D4F3E;
-            background: rgba(255, 255, 255, 0.66);
+            background: rgba(255, 255, 255, 0.62);
             border: 1px solid rgba(255, 255, 255, 0.88);
+            padding: 6px 11px;
+            border-radius: 999px;
             transition: all 0.22s ease;
         }
 
         .icon-action-btn svg {
             width: 13px;
             height: 13px;
+            flex-shrink: 0;
         }
 
         .icon-action-btn:hover {
             background: rgba(255, 255, 255, 0.96);
-            color: #059669;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14);
+            color: #047857;
+            box-shadow: 0 4px 12px rgba(6, 95, 70, 0.12);
         }
 
         .icon-action-btn.is-pinned-active {
-            color: #047857;
-            background: rgba(204, 245, 221, 0.92);
+            background: linear-gradient(135deg, rgba(204, 245, 221, 0.95), rgba(167, 243, 208, 0.85));
+            color: #065F46;
             border-color: rgba(16, 185, 129, 0.45);
         }
 
         .icon-action-btn.delete-btn:hover {
-            color: #DC2626;
             background: rgba(254, 226, 226, 0.92);
-            border-color: rgba(220, 38, 38, 0.3);
+            color: #B91C1C;
+            border-color: rgba(239, 68, 68, 0.35);
         }
 
-        /* Empty State */
+        /* =========================================================
+           Empty State
+           ========================================================= */
         .empty-state {
             grid-column: 1 / -1;
             text-align: center;
-            padding: 58px 24px;
-            border-radius: 28px;
-        }
-
-        .empty-state > * {
-            position: relative;
-            z-index: 2;
+            padding: 56px 28px;
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
         }
 
         .empty-illustration {
             width: 56px;
             height: 56px;
             color: #059669;
-            margin-bottom: 14px;
-            filter: drop-shadow(0 6px 14px rgba(16, 185, 129, 0.28));
+            margin-bottom: 4px;
         }
 
         .empty-title {
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-size: 30px;
-            font-weight: 500;
+            font-weight: 600;
             color: #0B2217;
-            margin-bottom: 6px;
         }
 
         .empty-desc {
             font-size: 14.5px;
             color: #2D4F3E;
+            max-width: 420px;
+        }
+
+        /* =========================================================
+           Footer with Botanical Water-Reflection Shimmer
+           ========================================================= */
+        .site-footer {
+            padding: 32px 0 44px;
+            text-align: center;
+        }
+
+        .water-horizon {
+            width: 220px;
+            height: 2px;
+            margin: 0 auto 10px;
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0), rgba(16, 185, 129, 0.55), rgba(110, 231, 183, 0.65), rgba(110, 231, 183, 0));
+        }
+
+        .footer-reflection {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 26px;
+            font-style: italic;
+            color: rgba(4, 120, 87, 0.28);
+            transform: scaleY(-0.75);
+            filter: blur(1.4px);
+            user-select: none;
+            margin-bottom: 10px;
+        }
+
+        .footer-copy {
+            font-size: 12.5px;
+            color: rgba(45, 79, 62, 0.72);
         }
 
         /* =========================================================
@@ -1103,9 +1238,9 @@
             position: fixed;
             inset: 0;
             z-index: 2000;
-            background: rgba(6, 78, 59, 0.24);
-            backdrop-filter: blur(9px);
-            -webkit-backdrop-filter: blur(9px);
+            background: rgba(6, 42, 28, 0.28);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1122,12 +1257,11 @@
 
         .modal-card {
             width: 100%;
-            max-width: 610px;
+            max-width: 640px;
             border-radius: 30px;
             padding: 28px;
             transform: translateY(18px) scale(0.97);
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(232, 253, 241, 0.78) 100%);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .modal-backdrop.is-open .modal-card {
@@ -1149,7 +1283,7 @@
 
         .modal-heading {
             font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: 28px;
+            font-size: 32px;
             font-weight: 600;
             color: #0B2217;
         }
@@ -1157,6 +1291,7 @@
         .modal-heading em {
             font-style: italic;
             color: #047857;
+            font-weight: 400;
         }
 
         .modal-header-right {
@@ -1169,32 +1304,32 @@
             width: 34px;
             height: 34px;
             border-radius: 50%;
+            font-size: 22px;
+            line-height: 1;
+            color: #0B2217;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.92);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: rgba(255, 255, 255, 0.76);
-            border: 1px solid rgba(255, 255, 255, 0.92);
-            color: #0B2217;
-            font-size: 18px;
-            transition: background 0.2s ease, color 0.2s ease;
+            transition: background 0.2s ease, transform 0.2s ease;
         }
 
         .modal-close-btn:hover {
-            background: #FFFFFF;
-            color: #059669;
+            background: rgba(255, 255, 255, 0.98);
+            transform: rotate(90deg);
         }
 
         .modal-footer {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 14px;
             flex-wrap: wrap;
-            margin-top: 14px;
         }
 
         /* =========================================================
-           Liquid Glass Toast Notifications
+           Toast Notifications
            ========================================================= */
         .toast-stack {
             position: fixed;
@@ -1208,89 +1343,40 @@
         }
 
         .toast-item {
-            pointer-events: auto;
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            padding: 12px 20px;
+            padding: 11px 18px;
             border-radius: 999px;
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 600;
-            color: #0B2217;
-            animation: toastIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            color: #065F46;
+            animation: toastIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+            transition: opacity 0.28s ease, transform 0.28s ease;
         }
 
         .toast-item.is-out {
-            animation: toastOut 0.3s ease forwards;
+            opacity: 0;
+            transform: translateY(8px);
         }
 
         .toast-dot {
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #6EE7B7, #059669);
+            background: #10B981;
             box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
+            flex-shrink: 0;
         }
 
         @keyframes toastIn {
-            from { opacity: 0; transform: translateY(14px) scale(0.95); }
+            from { opacity: 0; transform: translateY(12px) scale(0.95); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        @keyframes toastOut {
-            from { opacity: 1; transform: translateY(0) scale(1); }
-            to { opacity: 0; transform: translateY(8px) scale(0.95); }
-        }
-
         /* =========================================================
-           Minimal Footer with Botanical Water-Reflection Shimmer
+           Responsive & Reduced Motion
            ========================================================= */
-        .site-footer {
-            padding: 36px 0 34px;
-            text-align: center;
-        }
-
-        .water-horizon {
-            width: 220px;
-            height: 2px;
-            margin: 0 auto 12px;
-            background: linear-gradient(90deg, rgba(16, 185, 129, 0), rgba(16, 185, 129, 0.65), rgba(110, 231, 183, 0.7), rgba(16, 185, 129, 0));
-            box-shadow: 0 0 14px rgba(16, 185, 129, 0.28);
-        }
-
-        .footer-reflection {
-            font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: 22px;
-            font-style: italic;
-            color: rgba(6, 95, 70, 0.24);
-            transform: scaleY(-0.78);
-            filter: blur(1.4px);
-            user-select: none;
-            margin-bottom: 14px;
-            animation: waterShimmer 5.5s ease-in-out infinite;
-        }
-
-        @keyframes waterShimmer {
-            0%, 100% { transform: scaleY(-0.78) skewX(0deg); opacity: 0.45; }
-            50% { transform: scaleY(-0.74) skewX(2deg); opacity: 0.65; }
-        }
-
-        .footer-copy {
-            font-size: 13px;
-            color: rgba(45, 79, 62, 0.72);
-            letter-spacing: 0.04em;
-        }
-
-        /* =========================================================
-           Responsive Adjustments & Reduced Motion
-           ========================================================= */
-        @media (max-width: 960px) {
-            .glass-sculpture {
-                opacity: 0.55;
-                transform: scale(0.82);
-            }
-        }
-
         @media (max-width: 768px) {
             .site-header {
                 top: 10px;
@@ -1299,140 +1385,128 @@
 
             .header-bar {
                 border-radius: 26px;
-                padding: 12px 14px;
-                gap: 10px;
+                padding: 12px 16px;
+                justify-content: center;
             }
 
             .nav-search-wrap {
                 order: 3;
                 max-width: 100%;
-                flex-basis: 100%;
+                width: 100%;
             }
 
             main {
                 padding-top: 158px;
             }
 
-            .glass-panel,
-            .note-crystal {
-                padding: 20px;
+            .glass-sculpture {
+                opacity: 0.42;
+                transform: scale(0.75);
             }
 
-            .shortcut-hint,
-            .sc-pin,
-            .sc-clip {
+            .controls-bar {
+                padding: 14px;
+            }
+
+            .shortcut-hint {
                 display: none;
-            }
-
-            .toast-stack {
-                left: 16px;
-                right: 16px;
-                bottom: 16px;
-                align-items: center;
             }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            html { scroll-behavior: auto; }
-            .preloader-icon, .footer-reflection, .sculpture-inner { animation: none; }
-            .reveal-word, .note-crystal {
+            .sculpture-inner, .preloader-icon {
+                animation: none;
+            }
+            .reveal-word {
                 opacity: 1;
                 transform: none;
                 filter: none;
                 transition: none;
-                animation: none;
             }
         }
     </style>
 </head>
 <body>
 
-    <!-- Layer 0: Full-Screen WebGL Liquid Green Fluid Refraction Shader -->
+    <!-- Layer 0: Full-Screen WebGL Liquid Green Fluid Shader -->
     <canvas id="ripple-canvas" class="ripple-canvas" aria-hidden="true"></canvas>
 
-    <!-- Layer 1A: Floating Luminous Mint Sparkle Motes -->
+    <!-- Layer 1: Floating Mint Sparkle Motes -->
     <canvas id="mote-canvas" class="mote-canvas" aria-hidden="true"></canvas>
 
     <!-- Layer 1B: Floating 3D Liquid Glass Note Sculptures -->
-    <div id="sculptures-layer" class="sculptures-layer" aria-hidden="true">
-        <!-- 1. Folded Sticky Note / Glass Page -->
-        <div class="glass-sculpture sc-sticky" data-depth="0.45">
+    <div class="sculptures-layer" aria-hidden="true">
+        <div class="glass-sculpture sc-sticky" data-depth="0.55">
             <div class="sculpture-inner">
-                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-                    <path d="M10 8h28a2 2 0 0 1 2 2v20l-10 10H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z" fill="rgba(255,255,255,0.45)" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/>
-                    <path d="M30 40V32a2 2 0 0 1 2-2h8" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    <line x1="15" y1="17" x2="33" y2="17" stroke="#047857" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
-                    <line x1="15" y1="23" x2="29" y2="23" stroke="#047857" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>
-                    <line x1="15" y1="29" x2="24" y2="29" stroke="#047857" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
+                <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" fill="rgba(167,243,208,0.38)"/>
+                    <path d="M15 3v6h6"/>
+                    <line x1="8" y1="13" x2="16" y2="13"/>
+                    <line x1="8" y1="17" x2="13" y2="17"/>
                 </svg>
             </div>
         </div>
 
-        <!-- 2. Glass Fountain Pen / Stylus -->
-        <div class="glass-sculpture sc-pen" data-depth="0.65">
+        <div class="glass-sculpture sc-pen" data-depth="0.8">
             <div class="sculpture-inner">
-                <svg width="44" height="44" viewBox="0 0 48 48" fill="none">
-                    <path d="M33 9l6 6-19 19-9 3 3-9L33 9z" fill="rgba(167,243,208,0.45)" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/>
-                    <path d="M28 14l6 6" stroke="#047857" stroke-width="1.8" stroke-linecap="round"/>
-                    <circle cx="21" cy="27" r="2" fill="#059669"/>
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m12 19 7-7 3 3-7 7-3-3z" fill="rgba(110,231,183,0.4)"/>
+                    <path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+                    <path d="m2 2 7.586 7.586"/>
+                    <circle cx="11" cy="11" r="2"/>
                 </svg>
             </div>
         </div>
 
-        <!-- 3. Glass Pushpin -->
-        <div class="glass-sculpture sc-pin" data-depth="0.55">
+        <div class="glass-sculpture sc-pin" data-depth="0.45">
             <div class="sculpture-inner">
-                <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
-                    <path d="M24 30v10" stroke="#047857" stroke-width="2" stroke-linecap="round"/>
-                    <path d="M17 11h14l-2 9 5 5v3H14v-3l5-5-2-9z" fill="rgba(255,255,255,0.52)" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/>
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 17v5"/>
+                    <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" fill="rgba(204,245,221,0.5)"/>
                 </svg>
             </div>
         </div>
 
-        <!-- 4. Glass Paperclip -->
-        <div class="glass-sculpture sc-clip" data-depth="0.72">
+        <div class="glass-sculpture sc-clip" data-depth="0.65">
             <div class="sculpture-inner">
-                <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
-                    <path d="M31 15L17.5 28.5a4.5 4.5 0 0 0 6.36 6.36l13.5-13.5a8 8 0 0 0-11.31-11.31L12.5 23.5a11.5 11.5 0 0 0 16.26 16.26L38 30.5" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
                 </svg>
             </div>
         </div>
 
-        <!-- 5. Glass Bookmark Ribbon -->
-        <div class="glass-sculpture sc-bookmark" data-depth="0.50">
+        <div class="glass-sculpture sc-bookmark" data-depth="0.5">
             <div class="sculpture-inner">
-                <svg width="40" height="44" viewBox="0 0 48 48" fill="none">
-                    <path d="M14 10a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v31l-10-7-10 7V10z" fill="rgba(167,243,208,0.42)" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/>
-                    <path d="M20 16h8" stroke="#047857" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" fill="rgba(167,243,208,0.45)"/>
                 </svg>
             </div>
         </div>
 
-        <!-- 6. Glass Checklist / Memo Tile -->
-        <div class="glass-sculpture sc-checklist" data-depth="0.60">
+        <div class="glass-sculpture sc-checklist" data-depth="0.72">
             <div class="sculpture-inner">
-                <svg width="44" height="44" viewBox="0 0 48 48" fill="none">
-                    <rect x="10" y="9" width="28" height="30" rx="5" fill="rgba(255,255,255,0.45)" stroke="#059669" stroke-width="1.8"/>
-                    <path d="M16 19l2.5 2.5L23 17" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    <line x1="27" y1="19" x2="33" y2="19" stroke="#047857" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>
-                    <path d="M16 29l2.5 2.5L23 27" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    <line x1="27" y1="29" x2="33" y2="29" stroke="#047857" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="5" width="6" height="6" rx="1.5" fill="rgba(110,231,183,0.45)"/>
+                    <path d="m3 17 2 2 4-4"/>
+                    <path d="M13 7h8"/>
+                    <path d="M13 12h8"/>
+                    <path d="M13 17h8"/>
                 </svg>
             </div>
         </div>
     </div>
 
-    <!-- Layer 2: Soft Luminous Mint Vignette Overlay -->
+    <!-- Layer 2: Soft Luminous Vignette Overlay -->
     <div class="vignette-overlay" aria-hidden="true"></div>
 
     <!-- Intro Preloader Curtain -->
     <div id="intro-curtain" class="intro-curtain" aria-hidden="true">
         <div class="liquid-glass preloader-pill">
-            <svg class="preloader-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 8h20a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H11a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z" fill="rgba(167,243,208,0.4)"/>
-                <line x1="15" y1="17" x2="27" y2="17"/>
-                <line x1="15" y1="24" x2="24" y2="24"/>
-                <path d="M36 14l5 5-13 13-6 1.5 1.5-6L36 14z" fill="rgba(255,255,255,0.85)"/>
+            <svg class="preloader-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" fill="rgba(167,243,208,0.45)"/>
+                <path d="M15 3v6h6"/>
+                <line x1="8" y1="13" x2="16" y2="13"/>
+                <line x1="8" y1="17" x2="13" y2="17"/>
             </svg>
             <div id="preloader-count" class="preloader-count">0%</div>
             <div class="preloader-line">
@@ -1441,21 +1515,22 @@
         </div>
     </div>
 
-    <!-- Custom Liquid Lens Cursor (Desktop Only) -->
+    <!-- Custom Liquid Lens Cursor -->
     <div id="cursor-ring" class="cursor-ring" aria-hidden="true"></div>
     <div id="cursor-dot" class="cursor-dot" aria-hidden="true"></div>
 
-    <!-- Main Application Content -->
+    <!-- Main App Shell -->
     <div class="page-content">
 
-        <!-- Floating Liquid Glass Navigation Pill Bar -->
+        <!-- Floating Liquid Glass Header Pill -->
         <header id="site-header" class="site-header">
             <div class="header-bar liquid-glass">
-                <a href="#top" class="brand-mark magnetic-target">
+                <a href="#" class="brand-mark magnetic-target" id="brand-top-link">
                     <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"></path>
-                        <path d="M8 7h6"></path>
-                        <path d="M8 11h4"></path>
+                        <path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" fill="rgba(167,243,208,0.45)"/>
+                        <path d="M15 3v6h6"/>
+                        <line x1="8" y1="13" x2="16" y2="13"/>
+                        <line x1="8" y1="17" x2="12" y2="17"/>
                     </svg>
                     <span>Leaf <em>Notes</em></span>
                 </a>
@@ -1463,13 +1538,13 @@
                 <div class="nav-search-wrap">
                     <svg class="nav-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        <path d="m21 21-4.3-4.3"></path>
                     </svg>
                     <input
                         id="search-input"
                         type="text"
                         class="nav-search-input"
-                        placeholder="Search notes, ideas, or categories..."
+                        placeholder="Search notes, tags, or keywords..."
                         aria-label="Search notes"
                     >
                     <button id="search-clear-btn" type="button" class="search-clear-btn" aria-label="Clear search">&times;</button>
@@ -1477,49 +1552,42 @@
 
                 <div class="nav-actions">
                     <span id="notes-count-badge" class="notes-count-badge">0 Notes</span>
-                    <button id="new-note-btn" type="button" class="btn-emerald magnetic-target">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 5v14M5 12h14"></path>
-                        </svg>
-                        <span>New Note</span>
-                    </button>
+                    <button id="focus-composer-btn" type="button" class="btn-emerald magnetic-target">+ New Note</button>
                 </div>
             </div>
         </header>
 
-        <main id="top">
+        <main>
             <div class="content-wrap">
 
-                <!-- Compact Editorial Hero Header -->
+                <!-- Editorial Header -->
                 <section class="hero-header">
                     <div class="hero-eyebrow liquid-glass">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
-                            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
                         </svg>
-                        <span>Botanical Liquid Glass Workspace</span>
+                        <span>Frosted Botanical Workspace</span>
                     </div>
-
                     <h1 class="hero-title">
                         <span class="reveal-word">Capture</span>
                         <span class="reveal-word"><em>Lucid</em></span>
                         <span class="reveal-word">Notes</span>
                     </h1>
-                    <p class="hero-subtitle">A serene, frosted emerald space for your thoughts, checklists, and creative sparks.</p>
+                    <p class="hero-subtitle">Select any notes to export as PDF or TXT, or share directly on WhatsApp.</p>
                 </section>
 
                 <!-- Quick Note Composer Card -->
-                <section class="glass-panel liquid-glass composer-card" aria-label="Create a new note">
-                    <div class="specular-sheen" aria-hidden="true"></div>
+                <section id="composer-card" class="glass-panel liquid-glass composer-card" aria-label="Create a new note">
+                    <div id="composer-sheen" class="specular-sheen" aria-hidden="true"></div>
 
                     <div class="composer-top">
                         <input
                             id="composer-title"
                             type="text"
                             class="composer-title-input"
-                            placeholder="Note title..."
+                            placeholder="Give your note a title..."
                             maxlength="120"
-                            aria-label="Note title"
                         >
                         <button id="composer-pin-btn" type="button" class="pin-toggle-btn magnetic-target" aria-pressed="false">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1533,43 +1601,76 @@
                     <textarea
                         id="composer-body"
                         class="composer-textarea"
-                        placeholder="Write your thoughts, lists, or ideas here... (Ctrl/⌘ + Enter to save)"
-                        aria-label="Note content"
+                        placeholder="Write down an idea, task list, or study snippet..."
                     ></textarea>
 
                     <div class="composer-footer">
-                        <div id="composer-categories" class="category-selector" role="radiogroup" aria-label="Select category"></div>
+                        <div id="composer-categories" class="category-selector"></div>
 
                         <div class="composer-submit-group">
-                            <span class="shortcut-hint">Ctrl/⌘ + Enter</span>
-                            <button id="add-note-btn" type="button" class="btn-emerald magnetic-target">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M12 20h9"></path>
-                                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
-                                </svg>
-                                <span>Add Note</span>
-                            </button>
+                            <span class="shortcut-hint">Ctrl + Enter</span>
+                            <button id="add-note-btn" type="button" class="btn-emerald magnetic-target">Add Note</button>
                         </div>
                     </div>
                 </section>
 
-                <!-- Filter & Sort Bar -->
-                <section class="liquid-glass controls-bar" aria-label="Filter and sort notes">
+                <!-- Filter, Selection, Export & Sort Controls Bar -->
+                <section class="controls-bar liquid-glass" aria-label="Filter, select, export, and sort notes">
                     <div id="filter-pills" class="filter-pills"></div>
 
-                    <div class="sort-wrap">
-                        <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="m3 16 4 4 4-4"></path>
-                            <path d="M7 20V4"></path>
-                            <path d="M11 4h10"></path>
-                            <path d="M11 8h7"></path>
-                            <path d="M11 12h4"></path>
-                        </svg>
-                        <select id="sort-select" class="sort-select" aria-label="Sort notes">
-                            <option value="newest">Newest First</option>
-                            <option value="oldest">Oldest First</option>
-                            <option value="az">Title A–Z</option>
-                        </select>
+                    <div class="controls-right">
+                        <button id="select-all-btn" type="button" class="export-toolbar-btn magnetic-target" title="Select or deselect all visible notes">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+                                <path d="m9 12 2 2 4-4"></path>
+                            </svg>
+                            <span id="select-all-label">Select All</span>
+                        </button>
+
+                        <button id="share-selected-wa-btn" type="button" class="export-toolbar-btn wa-toolbar-btn magnetic-target" title="Share selected notes via WhatsApp">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                            </svg>
+                            <span>WhatsApp</span>
+                            <span id="wa-selected-count" class="toolbar-count-pill" style="display:none;">0</span>
+                        </button>
+
+                        <button id="export-selected-pdf-btn" type="button" class="export-toolbar-btn magnetic-target" title="Export selected notes as PDF">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <path d="M12 18v-6"></path>
+                                <path d="m9 15 3 3 3-3"></path>
+                            </svg>
+                            <span>Export PDF</span>
+                            <span id="pdf-selected-count" class="toolbar-count-pill" style="display:none;">0</span>
+                        </button>
+
+                        <button id="export-selected-txt-btn" type="button" class="export-toolbar-btn magnetic-target" title="Export selected notes as Text file">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="8" y1="13" x2="16" y2="13"></line>
+                                <line x1="8" y1="17" x2="13" y2="17"></line>
+                            </svg>
+                            <span>Export TXT</span>
+                            <span id="txt-selected-count" class="toolbar-count-pill" style="display:none;">0</span>
+                        </button>
+
+                        <div class="sort-wrap">
+                            <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m3 16 4 4 4-4"></path>
+                                <path d="M7 20V4"></path>
+                                <path d="M11 4h10"></path>
+                                <path d="M11 8h7"></path>
+                                <path d="M11 12h4"></path>
+                            </svg>
+                            <select id="sort-select" class="sort-select" aria-label="Sort notes">
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                                <option value="az">Title A–Z</option>
+                            </select>
+                        </div>
                     </div>
                 </section>
 
@@ -1668,19 +1769,21 @@
                 pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>',
                 copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>',
                 edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>',
-                trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>'
+                trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>',
+                check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
             };
 
             /* =========================================================
-               2. Notes App State & Starter Data
+               2. Application State & Starter Notes
                ========================================================= */
             var state = {
                 notes: [],
-                filter: 'All',
-                sort: 'newest',
-                search: '',
+                selectedIds: [],
                 composerCategory: 'Personal',
                 composerPinned: false,
+                filter: 'All',
+                search: '',
+                sort: 'newest',
                 editingId: null,
                 editCategory: 'Personal',
                 editPinned: false
@@ -1690,28 +1793,28 @@
                 var now = Date.now();
                 return [
                     {
-                        id: 'note-' + (now - 3000),
+                        id: 'note-welcome-' + now,
                         title: 'Welcome to Leaf Notes',
-                        body: 'Your serene Gradient Green Liquid Glass workspace is ready.\n\nNotice the floating 3D frosted-glass sticky notes, fountain pen, and paperclips drifting behind the canvas. Press Ctrl/⌘ + Enter anytime to save a note instantly.',
+                        body: 'Capture ideas in a serene, frosted emerald workspace.\n\n• Check the box on any note to select it\n• Share selected notes directly via WhatsApp\n• Export selected notes as a PDF or TXT file',
                         category: 'Personal',
                         pinned: true,
-                        createdAt: now - 360000
+                        createdAt: now - 3600000
                     },
                     {
-                        id: 'note-' + (now - 2000),
-                        title: 'Machine Learning Study Guide',
-                        body: '• Compare precision, recall, and F1-score on imbalanced classes\n• Tune learning rate and max depth for gradient boosting\n• Normalize numerical features before k-NN or SVM training\n• Save evaluation plots to review feature importance',
+                        id: 'note-ideas-' + (now + 1),
+                        title: 'Product Sprint Checklist',
+                        body: '1. Finalize liquid glass typography & spacing\n2. Review API response caching metrics\n3. Prepare Friday demo notes & export PDF summary',
+                        category: 'Work',
+                        pinned: false,
+                        createdAt: now - 7200000
+                    },
+                    {
+                        id: 'note-study-' + (now + 2),
+                        title: 'Machine Learning Study Snippets',
+                        body: 'Key reminders for gradient descent & regularization:\n- Normalize feature scales before training\n- Monitor validation loss for early stopping\n- Compare L1 vs L2 penalties on sparse datasets',
                         category: 'Study',
                         pinned: false,
-                        createdAt: now - 210000
-                    },
-                    {
-                        id: 'note-' + (now - 1000),
-                        title: 'Creative App Ideas',
-                        body: 'Design a minimal voice-to-note botanical journal that automatically tags thoughts into Ideas, Work, and Tasks with smooth frosted glass cards.',
-                        category: 'Ideas',
-                        pinned: false,
-                        createdAt: now - 75000
+                        createdAt: now - 10800000
                     }
                 ];
             }
@@ -1737,55 +1840,19 @@
                 try {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.notes));
                 } catch (e) {
-                    // Ignore quota errors gracefully
+                    // Ignore storage restriction errors
                 }
             }
 
             /* =========================================================
-               3. Toast Notifications & Clipboard Utility
+               3. Utilities: Formatting, Escaping, Clipboard & Toasts
                ========================================================= */
-            function showToast(message) {
-                var stack = document.getElementById('toast-stack');
-                if (!stack) return;
-
-                var item = document.createElement('div');
-                item.className = 'toast-item liquid-glass';
-                item.innerHTML = '<span class="toast-dot"></span><span></span>';
-                item.querySelector('span:last-child').textContent = message;
-                stack.appendChild(item);
-
-                setTimeout(function () {
-                    item.classList.add('is-out');
-                    setTimeout(function () {
-                        if (item.parentNode) item.parentNode.removeChild(item);
-                    }, 300);
-                }, 2200);
-            }
-
-            function copyTextToClipboard(text) {
-                var textarea = document.createElement('textarea');
-                textarea.value = text;
-                textarea.style.position = 'fixed';
-                textarea.style.opacity = '0';
-                document.body.appendChild(textarea);
-                textarea.select();
-                try {
-                    document.execCommand('copy');
-                    showToast('Note copied to clipboard');
-                } catch (e) {
-                    showToast('Unable to copy note');
-                }
-                document.body.removeChild(textarea);
-            }
-
             function formatTimestamp(ts) {
                 try {
                     var d = new Date(ts);
-                    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
-                           ' · ' +
-                           d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+                    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
                 } catch (e) {
-                    return '';
+                    return 'Just now';
                 }
             }
 
@@ -1798,37 +1865,237 @@
                     .replace(/'/g, '&#39;');
             }
 
-            /* =========================================================
-               4. Render Category Selectors, Filter Pills & Notes Grid
-               ========================================================= */
-            function renderCategoryButtons(containerId, selectedCategory) {
-                var container = document.getElementById(containerId);
-                if (!container) return;
-                container.innerHTML = CATEGORIES.map(function (cat) {
-                    var activeClass = cat === selectedCategory ? ' is-selected' : '';
-                    return '<button type="button" class="cat-pill' + activeClass + '" data-category="' + cat + '">' +
-                        (ICONS[cat] || '') + '<span>' + cat + '</span></button>';
-                }).join('');
+            function showToast(message) {
+                var stack = document.getElementById('toast-stack');
+                if (!stack) return;
+                var item = document.createElement('div');
+                item.className = 'toast-item liquid-glass';
+                item.innerHTML = '<span class="toast-dot"></span><span>' + escapeHtml(message) + '</span>';
+                stack.appendChild(item);
+
+                setTimeout(function () {
+                    item.classList.add('is-out');
+                    setTimeout(function () {
+                        if (item.parentNode) item.parentNode.removeChild(item);
+                    }, 300);
+                }, 2500);
             }
 
-            function renderFilterPills() {
-                var container = document.getElementById('filter-pills');
-                if (!container) return;
+            function copyTextToClipboard(text) {
+                try {
+                    var temp = document.createElement('textarea');
+                    temp.value = text;
+                    temp.setAttribute('readonly', '');
+                    temp.style.position = 'fixed';
+                    temp.style.left = '-9999px';
+                    document.body.appendChild(temp);
+                    temp.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(temp);
+                    showToast('Copied to clipboard');
+                } catch (e) {
+                    showToast('Unable to copy text');
+                }
+            }
 
-                var counts = { All: state.notes.length, Pinned: 0 };
-                CATEGORIES.forEach(function (c) { counts[c] = 0; });
-                state.notes.forEach(function (n) {
-                    if (n.pinned) counts.Pinned++;
-                    if (typeof counts[n.category] === 'number') counts[n.category]++;
-                });
+            /* =========================================================
+               4. Selection, WhatsApp Share, PDF & TXT Export Utilities
+               ========================================================= */
+            function sanitizeFilename(name) {
+                var clean = String(name || 'note')
+                    .trim()
+                    .replace(/[\\/:*?"<>|]+/g, '')
+                    .replace(/\s+/g, '_')
+                    .slice(0, 60);
+                return clean || 'note';
+            }
 
-                var filters = ['All', 'Pinned'].concat(CATEGORIES);
-                container.innerHTML = filters.map(function (f) {
-                    var activeClass = state.filter === f ? ' is-active' : '';
-                    var label = f === 'All' ? 'All Notes' : f;
-                    return '<button type="button" class="filter-pill' + activeClass + '" data-filter="' + f + '">' +
-                        '<span>' + label + '</span><span class="filter-count">' + counts[f] + '</span></button>';
+            function downloadTextFile(filename, content) {
+                var blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            }
+
+            function exportSingleNoteTxt(note) {
+                var dateStr = formatTimestamp(note.createdAt || Date.now());
+                var content =
+                    (note.title || 'Untitled Note') + '\n' +
+                    '========================================\n' +
+                    'Category: ' + (note.category || 'Personal') + '\n' +
+                    'Date: ' + dateStr + '\n' +
+                    (note.pinned ? 'Status: Pinned\n' : '') +
+                    '========================================\n\n' +
+                    (note.body || '') + '\n';
+                downloadTextFile(sanitizeFilename(note.title) + '.txt', content);
+                showToast('Exported note as TXT');
+            }
+
+            function exportMultipleNotesTxt(notes) {
+                var header =
+                    'LEAF NOTES — EXPORTED SELECTION (' + notes.length + ' Notes)\n' +
+                    'Exported on: ' + formatTimestamp(Date.now()) + '\n' +
+                    '==================================================\n\n';
+                var body = notes.map(function (note, idx) {
+                    return (
+                        (idx + 1) + '. ' + (note.title || 'Untitled Note') + '\n' +
+                        '   Category: ' + (note.category || 'Personal') + ' | Date: ' + formatTimestamp(note.createdAt) + (note.pinned ? ' | Pinned' : '') + '\n' +
+                        '--------------------------------------------------\n' +
+                        (note.body || '') + '\n'
+                    );
+                }).join('\n\n');
+                downloadTextFile('Leaf_Notes_Selected.txt', header + body);
+                showToast('Exported ' + notes.length + ' notes as TXT');
+            }
+
+            function fallbackPrintPdf(notes, docTitle) {
+                var win = window.open('', '_blank', 'width=820,height=760');
+                if (!win) {
+                    showToast('Pop-up blocked — allow pop-ups to print PDF');
+                    return;
+                }
+                var cardsHtml = notes.map(function (n) {
+                    return (
+                        '<div style="border:1px solid #A7F3D0;border-radius:14px;padding:18px 20px;margin-bottom:16px;background:#F6FDF9;page-break-inside:avoid;">' +
+                            '<div style="font-size:12px;color:#047857;font-weight:600;margin-bottom:6px;">' +
+                                escapeHtml(n.category || 'Personal') + ' · ' + escapeHtml(formatTimestamp(n.createdAt)) + (n.pinned ? ' · Pinned' : '') +
+                            '</div>' +
+                            '<h2 style="margin:0 0 8px;font-size:20px;color:#0B2217;">' + escapeHtml(n.title || 'Untitled Note') + '</h2>' +
+                            '<p style="margin:0;white-space:pre-wrap;line-height:1.6;color:#1F3A2E;font-size:14px;">' + escapeHtml(n.body || '') + '</p>' +
+                        '</div>'
+                    );
                 }).join('');
+                win.document.write(
+                    '<!DOCTYPE html><html><head><title>' + escapeHtml(docTitle) + '</title></head>' +
+                    '<body style="font-family:sans-serif;padding:32px;color:#0B2217;">' +
+                        '<h1 style="color:#047857;margin-bottom:20px;">' + escapeHtml(docTitle) + '</h1>' +
+                        cardsHtml +
+                    '</body></html>'
+                );
+                win.document.close();
+                win.focus();
+                setTimeout(function () { win.print(); }, 250);
+            }
+
+            function exportNotesPdf(notes, filename, docTitle) {
+                if (!notes || notes.length === 0) {
+                    showToast('Select notes first to export as PDF');
+                    return;
+                }
+                try {
+                    if (!window.jspdf || !window.jspdf.jsPDF) {
+                        fallbackPrintPdf(notes, docTitle);
+                        return;
+                    }
+                    var jsPDF = window.jspdf.jsPDF;
+                    var doc = new jsPDF({ unit: 'pt', format: 'a4' });
+                    var pageWidth = doc.internal.pageSize.getWidth();
+                    var pageHeight = doc.internal.pageSize.getHeight();
+                    var margin = 48;
+                    var maxLineWidth = pageWidth - margin * 2;
+                    var y = 56;
+
+                    // Header banner
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(20);
+                    doc.setTextColor(4, 120, 87);
+                    doc.text('Leaf Notes', margin, y);
+
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(10);
+                    doc.setTextColor(80, 110, 96);
+                    doc.text(docTitle + '  •  ' + formatTimestamp(Date.now()), margin, y + 18);
+
+                    doc.setDrawColor(167, 243, 208);
+                    doc.setLineWidth(1);
+                    doc.line(margin, y + 28, pageWidth - margin, y + 28);
+                    y += 48;
+
+                    notes.forEach(function (note, index) {
+                        if (y > pageHeight - 120) {
+                            doc.addPage();
+                            y = 56;
+                        }
+
+                        // Meta line
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(9.5);
+                        doc.setTextColor(5, 150, 105);
+                        var meta = (note.category || 'Personal').toUpperCase() + '  •  ' + formatTimestamp(note.createdAt) + (note.pinned ? '  •  PINNED' : '');
+                        doc.text(meta, margin, y);
+                        y += 18;
+
+                        // Note title
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(15);
+                        doc.setTextColor(11, 34, 23);
+                        var titleLines = doc.splitTextToSize(note.title || 'Untitled Note', maxLineWidth);
+                        titleLines.forEach(function (line) {
+                            if (y > pageHeight - 60) {
+                                doc.addPage();
+                                y = 56;
+                            }
+                            doc.text(line, margin, y);
+                            y += 19;
+                        });
+                        y += 4;
+
+                        // Note body
+                        doc.setFont('helvetica', 'normal');
+                        doc.setFontSize(11);
+                        doc.setTextColor(35, 60, 48);
+                        var bodyLines = doc.splitTextToSize(note.body || '', maxLineWidth);
+                        bodyLines.forEach(function (line) {
+                            if (y > pageHeight - 54) {
+                                doc.addPage();
+                                y = 56;
+                            }
+                            doc.text(line, margin, y);
+                            y += 15;
+                        });
+
+                        if (index < notes.length - 1) {
+                            y += 12;
+                            if (y > pageHeight - 60) {
+                                doc.addPage();
+                                y = 56;
+                            } else {
+                                doc.setDrawColor(210, 240, 224);
+                                doc.setLineWidth(0.6);
+                                doc.line(margin, y, pageWidth - margin, y);
+                                y += 22;
+                            }
+                        }
+                    });
+
+                    doc.save(filename);
+                    showToast(notes.length === 1 ? 'Exported note as PDF' : 'Exported ' + notes.length + ' notes as PDF');
+                } catch (err) {
+                    fallbackPrintPdf(notes, docTitle);
+                }
+            }
+
+            function shareNotesViaWhatsApp(notes) {
+                if (!notes || notes.length === 0) {
+                    showToast('Select at least one note to share');
+                    return;
+                }
+                var message = notes.map(function (note, idx) {
+                    var dateStr = formatTimestamp(note.createdAt || Date.now());
+                    var prefix = notes.length > 1 ? (idx + 1) + '. ' : '';
+                    return prefix + '*' + (note.title || 'Untitled Note') + '*\n' +
+                        '[' + (note.category || 'Personal') + '] · ' + dateStr + '\n\n' +
+                        (note.body || '');
+                }).join('\n\n────────────────\n\n');
+
+                var url = 'https://wa.me/?text=' + encodeURIComponent(message);
+                window.open(url, '_blank', 'noopener,noreferrer');
+                showToast(notes.length === 1 ? 'Opening WhatsApp...' : 'Sharing ' + notes.length + ' notes on WhatsApp...');
             }
 
             function getFilteredNotes() {
@@ -1837,7 +2104,7 @@
                     if (state.filter === 'Pinned' && !note.pinned) return false;
                     if (state.filter !== 'All' && state.filter !== 'Pinned' && note.category !== state.filter) return false;
                     if (query) {
-                        var hay = (note.title + ' ' + note.body + ' ' + note.category).toLowerCase();
+                        var hay = ((note.title || '') + ' ' + (note.body || '') + ' ' + (note.category || '')).toLowerCase();
                         if (hay.indexOf(query) === -1) return false;
                     }
                     return true;
@@ -1845,100 +2112,175 @@
 
                 list.sort(function (a, b) {
                     if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
-                    if (state.sort === 'az') {
-                        return (a.title || '').localeCompare(b.title || '');
-                    }
-                    return state.sort === 'newest' ? b.createdAt - a.createdAt : a.createdAt - b.createdAt;
+                    if (state.sort === 'oldest') return (a.createdAt || 0) - (b.createdAt || 0);
+                    if (state.sort === 'az') return (a.title || '').localeCompare(b.title || '');
+                    return (b.createdAt || 0) - (a.createdAt || 0);
                 });
 
                 return list;
             }
 
-            function updateCountBadge() {
-                var badge = document.getElementById('notes-count-badge');
-                if (!badge) return;
-                var total = state.notes.length;
-                badge.textContent = total + (total === 1 ? ' Note' : ' Notes');
+            function getSelectedNotes() {
+                var visible = getFilteredNotes();
+                return visible.filter(function (note) {
+                    return state.selectedIds.indexOf(note.id) !== -1;
+                });
             }
 
-            function renderNotes() {
-                var grid = document.getElementById('notes-grid');
-                if (!grid) return;
+            function updateSelectionUI() {
+                var visible = getFilteredNotes();
+                var selectedVisible = getSelectedNotes();
+                var count = selectedVisible.length;
 
-                updateCountBadge();
-                renderFilterPills();
-                var notes = getFilteredNotes();
-                grid.innerHTML = '';
+                var selectAllBtn = document.getElementById('select-all-btn');
+                var selectAllLabel = document.getElementById('select-all-label');
+                var allSelected = visible.length > 0 && count === visible.length;
 
-                if (notes.length === 0) {
-                    var empty = document.createElement('div');
-                    empty.className = 'empty-state liquid-glass';
-                    empty.innerHTML =
-                        '<svg class="empty-illustration" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-                            '<path d="M10 8h28a2 2 0 0 1 2 2v20l-10 10H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z" fill="rgba(167,243,208,0.35)"/>' +
-                            '<path d="M30 40V32a2 2 0 0 1 2-2h8"/>' +
-                            '<line x1="15" y1="18" x2="31" y2="18"/>' +
-                            '<line x1="15" y1="25" x2="25" y2="25"/>' +
-                        '</svg>' +
-                        '<h3 class="empty-title">No matching notes</h3>' +
-                        '<p class="empty-desc">Try clearing your search or filter, or compose a fresh note above.</p>';
-                    grid.appendChild(empty);
-                    return;
+                if (selectAllBtn && selectAllLabel) {
+                    selectAllBtn.classList.toggle('is-active-selection', count > 0);
+                    selectAllLabel.textContent = allSelected ? 'Deselect All' : (count > 0 ? count + ' Selected' : 'Select All');
                 }
 
-                notes.forEach(function (note) {
-                    var card = document.createElement('article');
-                    card.className = 'note-crystal liquid-glass' + (note.pinned ? ' is-pinned-card' : '');
-                    card.setAttribute('data-id', note.id);
-
-                    var pinBadgeHtml = note.pinned
-                        ? '<span class="pin-indicator">' + ICONS.pin.replace('<svg ', '<svg width="11" height="11" ') + '<span>Pinned</span></span>'
-                        : '';
-
-                    card.innerHTML =
-                        '<div class="specular-sheen" aria-hidden="true"></div>' +
-                        '<div class="note-inner">' +
-                            '<div>' +
-                                '<div class="note-meta-top">' +
-                                    '<div class="note-badges">' +
-                                        '<span class="note-category-badge">' + (ICONS[note.category] || '') + '<span>' + escapeHtml(note.category) + '</span></span>' +
-                                        pinBadgeHtml +
-                                    '</div>' +
-                                    '<span class="note-timestamp">' + escapeHtml(formatTimestamp(note.createdAt)) + '</span>' +
-                                '</div>' +
-                                '<h3 class="note-title">' + escapeHtml(note.title || 'Untitled Note') + '</h3>' +
-                                '<p class="note-body">' + escapeHtml(note.body) + '</p>' +
-                            '</div>' +
-                            '<div class="note-actions">' +
-                                '<button type="button" class="icon-action-btn magnetic-target ' + (note.pinned ? 'is-pinned-active' : '') + '" data-action="pin" title="Pin or unpin">' +
-                                    ICONS.pin + '<span>' + (note.pinned ? 'Unpin' : 'Pin') + '</span>' +
-                                '</button>' +
-                                '<button type="button" class="icon-action-btn magnetic-target" data-action="copy" title="Copy note">' +
-                                    ICONS.copy + '<span>Copy</span>' +
-                                '</button>' +
-                                '<button type="button" class="icon-action-btn magnetic-target" data-action="edit" title="Edit note">' +
-                                    ICONS.edit + '<span>Edit</span>' +
-                                '</button>' +
-                                '<button type="button" class="icon-action-btn delete-btn magnetic-target" data-action="delete" title="Delete note">' +
-                                    ICONS.trash + '<span>Delete</span>' +
-                                '</button>' +
-                            '</div>' +
-                        '</div>';
-
-                    bindCardEffects(card);
-                    grid.appendChild(card);
+                ['wa-selected-count', 'pdf-selected-count', 'txt-selected-count'].forEach(function (id) {
+                    var pill = document.getElementById(id);
+                    if (!pill) return;
+                    if (count > 0) {
+                        pill.textContent = String(count);
+                        pill.style.display = 'inline-block';
+                    } else {
+                        pill.style.display = 'none';
+                    }
                 });
             }
 
             /* =========================================================
-               5. CRUD Operations & Edit Modal
+               5. Rendering: Category Selectors, Filter Pills & Notes Grid
                ========================================================= */
-            function updatePinButtonUI(btnId, labelId, isPinned) {
+            function renderCategorySelectors() {
+                var compContainer = document.getElementById('composer-categories');
+                var editContainer = document.getElementById('edit-categories');
+
+                if (compContainer) {
+                    compContainer.innerHTML = CATEGORIES.map(function (cat) {
+                        var selected = state.composerCategory === cat ? ' is-selected' : '';
+                        return '<button type="button" class="cat-pill' + selected + '" data-composer-cat="' + cat + '">' +
+                            (ICONS[cat] || '') + '<span>' + cat + '</span></button>';
+                    }).join('');
+                }
+
+                if (editContainer) {
+                    editContainer.innerHTML = CATEGORIES.map(function (cat) {
+                        var selected = state.editCategory === cat ? ' is-selected' : '';
+                        return '<button type="button" class="cat-pill' + selected + '" data-edit-cat="' + cat + '">' +
+                            (ICONS[cat] || '') + '<span>' + cat + '</span></button>';
+                    }).join('');
+                }
+            }
+
+            function renderFilterPills() {
+                var container = document.getElementById('filter-pills');
+                if (!container) return;
+
+                var filters = ['All', 'Pinned'].concat(CATEGORIES);
+                container.innerHTML = filters.map(function (f) {
+                    var count = 0;
+                    if (f === 'All') {
+                        count = state.notes.length;
+                    } else if (f === 'Pinned') {
+                        count = state.notes.filter(function (n) { return n.pinned; }).length;
+                    } else {
+                        count = state.notes.filter(function (n) { return n.category === f; }).length;
+                    }
+                    var active = state.filter === f ? ' is-active' : '';
+                    return '<button type="button" class="filter-pill' + active + '" data-filter="' + f + '">' +
+                        '<span>' + f + '</span><span class="filter-count">' + count + '</span></button>';
+                }).join('');
+            }
+
+            function renderNotes() {
+                var grid = document.getElementById('notes-grid');
+                var badge = document.getElementById('notes-count-badge');
+                if (!grid) return;
+
+                if (badge) {
+                    var total = state.notes.length;
+                    badge.textContent = total + (total === 1 ? ' Note' : ' Notes');
+                }
+
+                renderFilterPills();
+
+                var visible = getFilteredNotes();
+                if (visible.length === 0) {
+                    grid.innerHTML =
+                        '<div class="empty-state liquid-glass">' +
+                            '<svg class="empty-illustration" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+                                '<path d="M12 8h24a3 3 0 0 1 3 3v20l-9 9H12a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z" fill="rgba(204,245,221,0.45)"/>' +
+                                '<path d="M30 40v-6a3 3 0 0 1 3-3h6"/>' +
+                                '<line x1="16" y1="18" x2="32" y2="18"/>' +
+                                '<line x1="16" y1="25" x2="26" y2="25"/>' +
+                            '</svg>' +
+                            '<h3 class="empty-title">No notes match this view</h3>' +
+                            '<p class="empty-desc">Try clearing your search or jot down a fresh thought above.</p>' +
+                        '</div>';
+                    updateSelectionUI();
+                    return;
+                }
+
+                grid.innerHTML = visible.map(function (note) {
+                    var catIcon = ICONS[note.category] || ICONS.Personal;
+                    var isSelected = state.selectedIds.indexOf(note.id) !== -1;
+                    var pinClass = note.pinned ? ' is-pinned-card' : '';
+                    var selClass = isSelected ? ' is-selected-card' : '';
+                    return (
+                        '<article class="note-crystal liquid-glass' + pinClass + selClass + '" data-id="' + escapeHtml(note.id) + '">' +
+                            '<div class="specular-sheen" aria-hidden="true"></div>' +
+                            '<div class="note-inner">' +
+                                '<div>' +
+                                    '<div class="note-meta-top">' +
+                                        '<div class="note-badges">' +
+                                            '<button type="button" class="note-select-btn' + (isSelected ? ' is-checked' : '') + '" data-action="select" title="' + (isSelected ? 'Deselect note' : 'Select note for export or WhatsApp') + '" aria-label="' + (isSelected ? 'Deselect note' : 'Select note') + '" aria-pressed="' + isSelected + '">' +
+                                                ICONS.check +
+                                            '</button>' +
+                                            '<span class="note-category-badge">' + catIcon + '<span>' + escapeHtml(note.category || 'Personal') + '</span></span>' +
+                                            (note.pinned ? '<span class="pin-indicator">Pinned</span>' : '') +
+                                        '</div>' +
+                                        '<span class="note-timestamp">' + escapeHtml(formatTimestamp(note.createdAt)) + '</span>' +
+                                    '</div>' +
+                                    '<h3 class="note-title">' + escapeHtml(note.title || 'Untitled Note') + '</h3>' +
+                                    '<p class="note-body">' + escapeHtml(note.body || '') + '</p>' +
+                                '</div>' +
+                                '<div class="note-actions">' +
+                                    '<button type="button" class="icon-action-btn magnetic-target ' + (note.pinned ? 'is-pinned-active' : '') + '" data-action="pin" title="' + (note.pinned ? 'Unpin note' : 'Pin note') + '" aria-label="' + (note.pinned ? 'Unpin note' : 'Pin note') + '">' +
+                                        ICONS.pin + '<span>' + (note.pinned ? 'Unpin' : 'Pin') + '</span>' +
+                                    '</button>' +
+                                    '<button type="button" class="icon-action-btn magnetic-target" data-action="edit" title="Edit note" aria-label="Edit note">' +
+                                        ICONS.edit + '<span>Edit</span>' +
+                                    '</button>' +
+                                    '<button type="button" class="icon-action-btn magnetic-target" data-action="copy" title="Copy note" aria-label="Copy note">' +
+                                        ICONS.copy + '<span>Copy</span>' +
+                                    '</button>' +
+                                    '<button type="button" class="icon-action-btn delete-btn magnetic-target" data-action="delete" title="Delete note" aria-label="Delete note">' +
+                                        ICONS.trash + '<span>Delete</span>' +
+                                    '</button>' +
+                                '</div>' +
+                            '</div>' +
+                        '</article>'
+                    );
+                }).join('');
+
+                updateSelectionUI();
+                bindCardInteractions();
+            }
+
+            /* =========================================================
+               6. Modal Edit Logic & Composer Actions
+               ========================================================= */
+            function updatePinButton(btnId, labelId, isPinned) {
                 var btn = document.getElementById(btnId);
                 var label = document.getElementById(labelId);
                 if (!btn || !label) return;
                 btn.classList.toggle('is-pinned', isPinned);
-                btn.setAttribute('aria-pressed', isPinned ? 'true' : 'false');
+                btn.setAttribute('aria-pressed', String(isPinned));
                 label.textContent = isPinned ? 'Pinned' : 'Pin';
             }
 
@@ -1949,8 +2291,8 @@
                 var body = bodyInput.value.trim();
 
                 if (!title && !body) {
-                    showToast('Write a title or note first');
-                    bodyInput.focus();
+                    showToast('Please enter a title or note content');
+                    titleInput.focus();
                     return;
                 }
 
@@ -1969,10 +2311,10 @@
                 titleInput.value = '';
                 bodyInput.value = '';
                 state.composerPinned = false;
-                updatePinButtonUI('composer-pin-btn', 'composer-pin-label', false);
+                updatePinButton('composer-pin-btn', 'composer-pin-label', false);
 
                 renderNotes();
-                showToast('Note saved');
+                showToast('Note added');
             }
 
             function openEditModal(id) {
@@ -1980,166 +2322,50 @@
                 if (!note) return;
 
                 state.editingId = id;
-                state.editCategory = note.category;
+                state.editCategory = note.category || 'Personal';
                 state.editPinned = !!note.pinned;
 
-                document.getElementById('edit-title').value = note.title;
-                document.getElementById('edit-body').value = note.body;
-                renderCategoryButtons('edit-categories', state.editCategory);
-                updatePinButtonUI('edit-pin-btn', 'edit-pin-label', state.editPinned);
+                document.getElementById('edit-title').value = note.title || '';
+                document.getElementById('edit-body').value = note.body || '';
+                updatePinButton('edit-pin-btn', 'edit-pin-label', state.editPinned);
+                renderCategorySelectors();
 
                 document.getElementById('edit-modal').classList.add('is-open');
                 setTimeout(function () {
                     document.getElementById('edit-title').focus();
-                }, 100);
+                }, 120);
             }
 
             function closeEditModal() {
-                document.getElementById('edit-modal').classList.remove('is-open');
                 state.editingId = null;
+                document.getElementById('edit-modal').classList.remove('is-open');
             }
 
-            function saveEditModal() {
+            function saveEditedNote() {
                 if (!state.editingId) return;
                 var note = state.notes.find(function (n) { return n.id === state.editingId; });
                 if (!note) return;
 
-                var newTitle = document.getElementById('edit-title').value.trim();
-                var newBody = document.getElementById('edit-body').value.trim();
-                if (!newTitle && !newBody) {
-                    showToast('Note cannot be empty');
+                var title = document.getElementById('edit-title').value.trim();
+                var body = document.getElementById('edit-body').value.trim();
+                if (!title && !body) {
+                    showToast('Note cannot be completely empty');
                     return;
                 }
 
-                note.title = newTitle || 'Untitled Note';
-                note.body = newBody;
+                note.title = title || 'Untitled Note';
+                note.body = body;
                 note.category = state.editCategory;
                 note.pinned = state.editPinned;
+
                 saveNotes();
-                closeEditModal();
                 renderNotes();
+                closeEditModal();
                 showToast('Note updated');
             }
 
-            function initAppEvents() {
-                renderCategoryButtons('composer-categories', state.composerCategory);
-
-                // Composer category selection
-                document.getElementById('composer-categories').addEventListener('click', function (e) {
-                    var btn = e.target.closest('.cat-pill');
-                    if (!btn) return;
-                    state.composerCategory = btn.getAttribute('data-category');
-                    renderCategoryButtons('composer-categories', state.composerCategory);
-                });
-
-                // Composer pin toggle
-                document.getElementById('composer-pin-btn').addEventListener('click', function () {
-                    state.composerPinned = !state.composerPinned;
-                    updatePinButtonUI('composer-pin-btn', 'composer-pin-label', state.composerPinned);
-                });
-
-                // Add note & Ctrl/Cmd+Enter shortcut
-                document.getElementById('add-note-btn').addEventListener('click', addNoteFromComposer);
-                document.getElementById('composer-body').addEventListener('keydown', function (e) {
-                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                        e.preventDefault();
-                        addNoteFromComposer();
-                    }
-                });
-
-                // Nav "+ New Note" button
-                document.getElementById('new-note-btn').addEventListener('click', function () {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                    setTimeout(function () {
-                        document.getElementById('composer-title').focus();
-                    }, 220);
-                });
-
-                // Live search & clear button
-                var searchInput = document.getElementById('search-input');
-                var clearBtn = document.getElementById('search-clear-btn');
-                searchInput.addEventListener('input', function (e) {
-                    state.search = e.target.value;
-                    clearBtn.classList.toggle('is-visible', state.search.length > 0);
-                    renderNotes();
-                });
-                clearBtn.addEventListener('click', function () {
-                    searchInput.value = '';
-                    state.search = '';
-                    clearBtn.classList.remove('is-visible');
-                    renderNotes();
-                    searchInput.focus();
-                });
-
-                // Filter pills
-                document.getElementById('filter-pills').addEventListener('click', function (e) {
-                    var btn = e.target.closest('.filter-pill');
-                    if (!btn) return;
-                    state.filter = btn.getAttribute('data-filter');
-                    renderNotes();
-                });
-
-                // Sort selector
-                document.getElementById('sort-select').addEventListener('change', function (e) {
-                    state.sort = e.target.value;
-                    renderNotes();
-                });
-
-                // Delegated card actions
-                document.getElementById('notes-grid').addEventListener('click', function (e) {
-                    var actionBtn = e.target.closest('[data-action]');
-                    if (!actionBtn) return;
-                    var card = actionBtn.closest('.note-crystal');
-                    if (!card) return;
-                    var id = card.getAttribute('data-id');
-                    var action = actionBtn.getAttribute('data-action');
-                    var note = state.notes.find(function (n) { return n.id === id; });
-                    if (!note) return;
-
-                    if (action === 'pin') {
-                        note.pinned = !note.pinned;
-                        saveNotes();
-                        renderNotes();
-                        showToast(note.pinned ? 'Note pinned' : 'Note unpinned');
-                    } else if (action === 'copy') {
-                        copyTextToClipboard(note.title + '\n\n' + note.body);
-                    } else if (action === 'edit') {
-                        openEditModal(id);
-                    } else if (action === 'delete') {
-                        card.classList.add('is-leaving');
-                        setTimeout(function () {
-                            state.notes = state.notes.filter(function (n) { return n.id !== id; });
-                            saveNotes();
-                            renderNotes();
-                            showToast('Note deleted');
-                        }, 240);
-                    }
-                });
-
-                // Modal category, pin & buttons
-                document.getElementById('edit-categories').addEventListener('click', function (e) {
-                    var btn = e.target.closest('.cat-pill');
-                    if (!btn) return;
-                    state.editCategory = btn.getAttribute('data-category');
-                    renderCategoryButtons('edit-categories', state.editCategory);
-                });
-                document.getElementById('edit-pin-btn').addEventListener('click', function () {
-                    state.editPinned = !state.editPinned;
-                    updatePinButtonUI('edit-pin-btn', 'edit-pin-label', state.editPinned);
-                });
-                document.getElementById('modal-close-btn').addEventListener('click', closeEditModal);
-                document.getElementById('modal-cancel-btn').addEventListener('click', closeEditModal);
-                document.getElementById('modal-save-btn').addEventListener('click', saveEditModal);
-                document.getElementById('edit-modal').addEventListener('click', function (e) {
-                    if (e.target === this) closeEditModal();
-                });
-                window.addEventListener('keydown', function (e) {
-                    if (e.key === 'Escape') closeEditModal();
-                });
-            }
-
             /* =========================================================
-               6. Intro Preloader Curtain & Staggered Reveal
+               7. Intro Preloader Curtain & Word Reveal
                ========================================================= */
             function runPreloader() {
                 var curtain = document.getElementById('intro-curtain');
@@ -2148,10 +2374,10 @@
                 var words = document.querySelectorAll('.reveal-word');
 
                 function revealWords() {
-                    words.forEach(function (word, idx) {
+                    words.forEach(function (w, i) {
                         setTimeout(function () {
-                            word.classList.add('is-shown');
-                        }, 85 * idx);
+                            w.classList.add('is-shown');
+                        }, 85 * i);
                     });
                 }
 
@@ -2163,7 +2389,7 @@
 
                 var progress = 0;
                 var timer = setInterval(function () {
-                    progress += Math.floor(Math.random() * 18) + 15;
+                    progress += Math.floor(Math.random() * 18) + 14;
                     if (progress >= 100) {
                         progress = 100;
                         clearInterval(timer);
@@ -2177,12 +2403,11 @@
                         if (countEl) countEl.textContent = progress + '%';
                         if (fillEl) fillEl.style.width = progress + '%';
                     }
-                }, 52);
+                }, 55);
             }
 
             /* =========================================================
-               7. Full-Screen WebGL Liquid Green Fluid Shader
-                  (Mint Mist, Frosted Sage, Jade-Mint, Emerald & Pearl)
+               8. Full-Screen WebGL Liquid Green Fluid Refraction Shader
                ========================================================= */
             function initFluidBackground() {
                 var canvas = document.getElementById('ripple-canvas');
@@ -2232,9 +2457,9 @@
                     '}',
                     '',
                     'float liquidField(vec2 p, float t) {',
-                    '  float n1 = noise(p * 1.5 + vec2(t * 0.11, -t * 0.07));',
-                    '  float n2 = noise(p * 2.6 - vec2(t * 0.08, t * 0.12) + n1 * 1.35);',
-                    '  float wave = sin(p.x * 2.0 + n2 * 3.6 + t * 0.32) * cos(p.y * 1.8 - n1 * 3.0 - t * 0.25);',
+                    '  float n1 = noise(p * 1.55 + vec2(t * 0.10, -t * 0.07));',
+                    '  float n2 = noise(p * 2.65 - vec2(t * 0.08, t * 0.12) + n1 * 1.3);',
+                    '  float wave = sin(p.x * 2.0 + n2 * 3.6 + t * 0.32) * cos(p.y * 1.85 - n1 * 3.0 - t * 0.25);',
                     '  return wave * 0.5 + 0.5;',
                     '}',
                     '',
@@ -2242,39 +2467,37 @@
                     '  vec2 uv = v_uv;',
                     '  float aspect = u_res.x / max(u_res.y, 1.0);',
                     '  vec2 p = (uv - 0.5) * vec2(aspect, 1.0);',
-                    '  p.y -= u_scroll * 0.00022;',
+                    '  p.y -= u_scroll * 0.0002;',
                     '',
                     '  vec2 m = (u_mouse - 0.5) * vec2(aspect, 1.0);',
                     '  vec2 diff = p - m;',
                     '  float dist = length(diff);',
-                    '  float rippleWave = sin(dist * 21.0 - u_time * 4.0) * exp(-dist * 3.6) * (0.020 + u_ripple * 0.034);',
+                    '  float rippleWave = sin(dist * 21.0 - u_time * 4.0) * exp(-dist * 3.8) * (0.02 + u_ripple * 0.035);',
                     '  vec2 dir = dist > 0.001 ? diff / dist : vec2(0.0);',
                     '  vec2 warped = p + dir * rippleWave;',
                     '',
-                    '  float ca = 0.010 + u_ripple * 0.014;',
+                    '  float ca = 0.01 + u_ripple * 0.014;',
                     '  float rField = liquidField(warped + vec2(ca, 0.0), u_time);',
                     '  float gField = liquidField(warped, u_time);',
                     '  float bField = liquidField(warped - vec2(ca, 0.005), u_time);',
                     '',
-                    '  // Serene Gradient Green Liquid Glass Palette',
-                    '  vec3 mintMist    = vec3(0.933, 0.984, 0.953);', // #EEFBF3
-                    '  vec3 frostedSage = vec3(0.800, 0.961, 0.867);', // #CCF5DD
-                    '  vec3 jadeMint    = vec3(0.431, 0.906, 0.718);', // #6EE7B7
-                    '  vec3 freshEmerald= vec3(0.063, 0.725, 0.506);', // #10B981
-                    '  vec3 pearlTeal   = vec3(0.760, 0.965, 0.945);', // Iridescent pearl-teal
+                    '  vec3 mintMist   = vec3(0.933, 0.984, 0.953);',
+                    '  vec3 softSage   = vec3(0.800, 0.961, 0.867);',
+                    '  vec3 jadeMint   = vec3(0.431, 0.906, 0.718);',
+                    '  vec3 emeraldGlow= vec3(0.180, 0.800, 0.570);',
+                    '  vec3 seafoamIce = vec3(0.745, 0.970, 0.910);',
                     '',
                     '  float ribbonR = smoothstep(0.46, 0.95, rField);',
-                    '  float ribbonB = smoothstep(0.48, 0.96, bField);',
+                    '  float ribbonB = smoothstep(0.50, 0.96, bField);',
                     '',
                     '  vec3 col = mintMist;',
-                    '  col = mix(col, frostedSage, gField * 0.56);',
-                    '  col = mix(col, jadeMint, ribbonR * 0.42);',
-                    '  col = mix(col, freshEmerald, smoothstep(0.62, 0.96, rField * gField) * 0.28);',
-                    '  col = mix(col, pearlTeal, ribbonB * 0.36);',
+                    '  col = mix(col, softSage, gField * 0.52);',
+                    '  col = mix(col, jadeMint, ribbonR * 0.36);',
+                    '  col = mix(col, emeraldGlow, smoothstep(0.58, 0.94, rField * gField) * 0.24);',
+                    '  col = mix(col, seafoamIce, ribbonB * 0.32);',
                     '',
-                    '  // Luminous pearl-mint caustic glow following cursor',
-                    '  float mouseGlow = exp(-dist * 3.4) * (0.28 + u_ripple * 0.24);',
-                    '  col = mix(col, vec3(0.98, 1.0, 0.99), mouseGlow * 0.74);',
+                    '  float mouseGlow = exp(-dist * 3.4) * (0.28 + u_ripple * 0.22);',
+                    '  col = mix(col, vec3(0.98, 1.0, 0.99), mouseGlow * 0.72);',
                     '',
                     '  gl_FragColor = vec4(col, 1.0);',
                     '}'
@@ -2353,7 +2576,9 @@
                     gl.uniform1f(uScroll, scrollY);
 
                     gl.drawArrays(gl.TRIANGLES, 0, 6);
-                    if (!prefersReducedMotion) requestAnimationFrame(renderGL);
+                    if (!prefersReducedMotion) {
+                        requestAnimationFrame(renderGL);
+                    }
                 }
 
                 requestAnimationFrame(renderGL);
@@ -2376,50 +2601,53 @@
                     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
                     var g1 = ctx.createRadialGradient(
-                        canvas.width * (0.28 + Math.sin(t) * 0.1),
-                        canvas.height * (0.30 + Math.cos(t * 0.8) * 0.1),
+                        canvas.width * (0.28 + Math.sin(t) * 0.08),
+                        canvas.height * (0.30 + Math.cos(t * 0.8) * 0.08),
                         40,
                         canvas.width * 0.28,
                         canvas.height * 0.30,
                         canvas.width * 0.55
                     );
                     g1.addColorStop(0, 'rgba(110, 231, 183, 0.38)');
-                    g1.addColorStop(0.5, 'rgba(204, 245, 221, 0.28)');
+                    g1.addColorStop(0.55, 'rgba(204, 245, 221, 0.28)');
                     g1.addColorStop(1, 'rgba(238, 251, 243, 0)');
                     ctx.fillStyle = g1;
                     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
                     var g2 = ctx.createRadialGradient(
                         canvas.width * (0.74 + Math.cos(t * 0.9) * 0.08),
-                        canvas.height * (0.68 + Math.sin(t * 0.7) * 0.08),
+                        canvas.height * (0.70 + Math.sin(t * 0.7) * 0.08),
                         30,
                         canvas.width * 0.74,
-                        canvas.height * 0.68,
+                        canvas.height * 0.70,
                         canvas.width * 0.48
                     );
-                    g2.addColorStop(0, 'rgba(16, 185, 129, 0.24)');
-                    g2.addColorStop(0.5, 'rgba(194, 246, 241, 0.22)');
+                    g2.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
+                    g2.addColorStop(0.55, 'rgba(167, 243, 208, 0.20)');
                     g2.addColorStop(1, 'rgba(238, 251, 243, 0)');
                     ctx.fillStyle = g2;
                     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-                    if (!prefersReducedMotion) requestAnimationFrame(draw2D);
+                    if (!prefersReducedMotion) {
+                        requestAnimationFrame(draw2D);
+                    }
                 }
                 requestAnimationFrame(draw2D);
             }
 
             /* =========================================================
-               8. Floating Luminous Mint Motes & 3D Sculpture Parallax
+               9. Floating Mint Sparkle Motes & 3D Sculpture Parallax
                ========================================================= */
-            function initMotesAndParallax() {
+            function initMoteLayer() {
                 var canvas = document.getElementById('mote-canvas');
-                var ctx = canvas ? canvas.getContext('2d') : null;
-                var sculptures = document.querySelectorAll('.glass-sculpture');
-                var width = window.innerWidth;
-                var height = window.innerHeight;
+                if (!canvas) return;
+                var ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                var width = 0;
+                var height = 0;
 
                 function resizeMotes() {
-                    if (!canvas || !ctx) return;
                     var dpr = Math.min(window.devicePixelRatio || 1, 2);
                     width = window.innerWidth;
                     height = window.innerHeight;
@@ -2431,91 +2659,295 @@
                 resizeMotes();
                 window.addEventListener('resize', resizeMotes);
 
-                var moteCount = width < 768 ? 20 : 38;
+                var moteCount = width < 768 ? 22 : 42;
                 var motes = [];
                 for (var i = 0; i < moteCount; i++) {
                     motes.push({
                         x: Math.random() * width,
                         y: Math.random() * height,
-                        r: 1.2 + Math.random() * 2.6,
-                        vy: -0.14 - Math.random() * 0.28,
+                        r: 1.2 + Math.random() * 2.4,
+                        vy: -0.15 - Math.random() * 0.30,
                         alpha: 0.25 + Math.random() * 0.45,
                         twinkle: Math.random() * Math.PI * 2
                     });
                 }
 
-                function tick() {
-                    if (ctx) {
-                        ctx.clearRect(0, 0, width, height);
-                        for (var m = 0; m < motes.length; m++) {
-                            var mote = motes[m];
-                            if (!prefersReducedMotion) {
-                                mote.y += mote.vy;
-                                mote.twinkle += 0.022;
-                                if (mote.y < -10) {
-                                    mote.y = height + 10;
-                                    mote.x = Math.random() * width;
-                                }
+                var sculptures = document.querySelectorAll('.glass-sculpture');
+
+                function animateMotes() {
+                    ctx.clearRect(0, 0, width, height);
+
+                    for (var i = 0; i < motes.length; i++) {
+                        var m = motes[i];
+                        if (!prefersReducedMotion) {
+                            m.y += m.vy;
+                            m.twinkle += 0.025;
+                            if (m.y < -10) {
+                                m.y = height + 10;
+                                m.x = Math.random() * width;
                             }
-                            var a = mote.alpha * (0.65 + 0.35 * Math.sin(mote.twinkle));
-                            ctx.beginPath();
-                            ctx.arc(mote.x, mote.y, mote.r, 0, Math.PI * 2);
-                            ctx.fillStyle = 'rgba(255, 255, 255, ' + a.toFixed(3) + ')';
-                            ctx.fill();
                         }
+                        var a = m.alpha * (0.65 + 0.35 * Math.sin(m.twinkle));
+                        ctx.beginPath();
+                        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(255, 255, 255, ' + a.toFixed(3) + ')';
+                        ctx.fill();
                     }
 
-                    // Smooth mouse + scroll depth parallax for 3D glass note sculptures
-                    if (!prefersReducedMotion) {
-                        var px = (pointer.smoothX - 0.5) * 44;
-                        var py = (pointer.smoothY - 0.5) * 44;
-                        sculptures.forEach(function (el) {
-                            var depth = parseFloat(el.getAttribute('data-depth')) || 0.5;
+                    if (!prefersReducedMotion && width >= 768) {
+                        var px = (pointer.smoothX - 0.5) * 34;
+                        var py = (pointer.smoothY - 0.5) * 34;
+                        sculptures.forEach(function (sc) {
+                            var depth = parseFloat(sc.getAttribute('data-depth')) || 0.5;
                             var tx = -px * depth;
-                            var ty = -py * depth - scrollY * 0.08 * depth;
-                            el.style.transform = 'translate3d(' + tx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px, 0)';
+                            var ty = -py * depth - (scrollY * 0.06 * depth);
+                            sc.style.transform = 'translate3d(' + tx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px, 0)';
                         });
-                        requestAnimationFrame(tick);
+                    }
+
+                    if (!prefersReducedMotion) {
+                        requestAnimationFrame(animateMotes);
                     }
                 }
 
-                requestAnimationFrame(tick);
+                requestAnimationFrame(animateMotes);
             }
 
             /* =========================================================
-               9. Custom Lens Cursor, Magnetic Pull & 3D Tilt Sheen
+               10. Event Bindings, Card 3D Tilt & Liquid Lens Cursor
                ========================================================= */
-            function bindCardEffects(card) {
-                var sheen = card.querySelector('.specular-sheen');
-                var isCrystal = card.classList.contains('note-crystal');
+            function bindCardInteractions() {
+                var cards = document.querySelectorAll('.note-crystal');
+                cards.forEach(function (card) {
+                    var sheen = card.querySelector('.specular-sheen');
+                    card.addEventListener('mousemove', function (e) {
+                        var rect = card.getBoundingClientRect();
+                        var x = e.clientX - rect.left;
+                        var y = e.clientY - rect.top;
 
-                card.addEventListener('mousemove', function (e) {
-                    var rect = card.getBoundingClientRect();
-                    var x = e.clientX - rect.left;
-                    var y = e.clientY - rect.top;
+                        if (sheen) {
+                            sheen.style.background = 'radial-gradient(320px circle at ' + x + 'px ' + y + 'px, rgba(255, 255, 255, 0.82), rgba(110, 231, 183, 0.16) 44%, rgba(255, 255, 255, 0) 74%)';
+                        }
 
-                    if (sheen) {
-                        sheen.style.background = 'radial-gradient(340px circle at ' + x + 'px ' + y + 'px, rgba(255, 255, 255, 0.85), rgba(110, 231, 183, 0.18) 42%, rgba(255, 255, 255, 0) 74%)';
-                    }
+                        if (!prefersReducedMotion && isFinePointer) {
+                            var rx = ((y / rect.height) - 0.5) * -7;
+                            var ry = ((x / rect.width) - 0.5) * 7;
+                            card.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-4px)';
+                        }
+                    });
 
-                    if (isCrystal && !prefersReducedMotion && isFinePointer) {
-                        var rx = ((y / rect.height) - 0.5) * -8;
-                        var ry = ((x / rect.width) - 0.5) * 8;
-                        card.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-4px)';
+                    card.addEventListener('mouseleave', function () {
+                        card.style.transform = 'rotateX(0deg) rotateY(0deg) translateY(0px)';
+                    });
+                });
+            }
+
+            function bindAppEvents() {
+                // Header brand scroll-to-top
+                document.getElementById('brand-top-link').addEventListener('click', function (e) {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+
+                // Focus composer CTA
+                document.getElementById('focus-composer-btn').addEventListener('click', function () {
+                    var titleInput = document.getElementById('composer-title');
+                    titleInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setTimeout(function () { titleInput.focus(); }, 250);
+                });
+
+                // Search input & clear button
+                var searchInput = document.getElementById('search-input');
+                var searchClearBtn = document.getElementById('search-clear-btn');
+                searchInput.addEventListener('input', function (e) {
+                    state.search = e.target.value;
+                    searchClearBtn.classList.toggle('is-visible', state.search.length > 0);
+                    renderNotes();
+                });
+
+                searchClearBtn.addEventListener('click', function () {
+                    state.search = '';
+                    searchInput.value = '';
+                    searchClearBtn.classList.remove('is-visible');
+                    renderNotes();
+                    searchInput.focus();
+                });
+
+                // Composer pin toggle
+                document.getElementById('composer-pin-btn').addEventListener('click', function () {
+                    state.composerPinned = !state.composerPinned;
+                    updatePinButton('composer-pin-btn', 'composer-pin-label', state.composerPinned);
+                });
+
+                // Composer category selection
+                document.getElementById('composer-categories').addEventListener('click', function (e) {
+                    var btn = e.target.closest('[data-composer-cat]');
+                    if (!btn) return;
+                    state.composerCategory = btn.getAttribute('data-composer-cat');
+                    renderCategorySelectors();
+                });
+
+                // Add note button & Ctrl/Cmd+Enter shortcut
+                document.getElementById('add-note-btn').addEventListener('click', addNoteFromComposer);
+                document.getElementById('composer-body').addEventListener('keydown', function (e) {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        addNoteFromComposer();
                     }
                 });
 
-                card.addEventListener('mouseleave', function () {
-                    if (isCrystal) {
-                        card.style.transform = 'rotateX(0deg) rotateY(0deg) translateY(0px)';
+                // Filter pills
+                document.getElementById('filter-pills').addEventListener('click', function (e) {
+                    var btn = e.target.closest('[data-filter]');
+                    if (!btn) return;
+                    state.filter = btn.getAttribute('data-filter');
+                    renderNotes();
+                });
+
+                // Sort selector
+                document.getElementById('sort-select').addEventListener('change', function (e) {
+                    state.sort = e.target.value;
+                    renderNotes();
+                });
+
+                // Select All / Deselect All toggle
+                document.getElementById('select-all-btn').addEventListener('click', function () {
+                    var visible = getFilteredNotes();
+                    if (visible.length === 0) {
+                        showToast('No notes available to select');
+                        return;
+                    }
+                    var selectedVisible = getSelectedNotes();
+                    if (selectedVisible.length === visible.length) {
+                        var visibleIds = visible.map(function (n) { return n.id; });
+                        state.selectedIds = state.selectedIds.filter(function (id) {
+                            return visibleIds.indexOf(id) === -1;
+                        });
+                    } else {
+                        visible.forEach(function (n) {
+                            if (state.selectedIds.indexOf(n.id) === -1) {
+                                state.selectedIds.push(n.id);
+                            }
+                        });
+                    }
+                    renderNotes();
+                });
+
+                // Share Selected via WhatsApp
+                document.getElementById('share-selected-wa-btn').addEventListener('click', function () {
+                    var selected = getSelectedNotes();
+                    if (selected.length === 0) {
+                        showToast('Select notes first to share on WhatsApp');
+                        return;
+                    }
+                    shareNotesViaWhatsApp(selected);
+                });
+
+                // Export Selected PDF
+                document.getElementById('export-selected-pdf-btn').addEventListener('click', function () {
+                    var selected = getSelectedNotes();
+                    if (selected.length === 0) {
+                        showToast('Select notes first to export as PDF');
+                        return;
+                    }
+                    var filename = selected.length === 1
+                        ? sanitizeFilename(selected[0].title) + '.pdf'
+                        : 'Leaf_Notes_Selected.pdf';
+                    var title = selected.length === 1
+                        ? (selected[0].title || 'Untitled Note')
+                        : 'Selected Notes (' + selected.length + ')';
+                    exportNotesPdf(selected, filename, title);
+                });
+
+                // Export Selected TXT
+                document.getElementById('export-selected-txt-btn').addEventListener('click', function () {
+                    var selected = getSelectedNotes();
+                    if (selected.length === 0) {
+                        showToast('Select notes first to export as TXT');
+                        return;
+                    }
+                    if (selected.length === 1) {
+                        exportSingleNoteTxt(selected[0]);
+                    } else {
+                        exportMultipleNotesTxt(selected);
+                    }
+                });
+
+                // Delegated Note Card Actions (Select, Pin/Unpin, Edit, Copy, Delete)
+                document.getElementById('notes-grid').addEventListener('click', function (e) {
+                    var actionBtn = e.target.closest('[data-action]');
+                    if (!actionBtn) return;
+                    var card = actionBtn.closest('.note-crystal');
+                    if (!card) return;
+                    var id = card.getAttribute('data-id');
+                    var action = actionBtn.getAttribute('data-action');
+                    var note = state.notes.find(function (n) { return n.id === id; });
+                    if (!note) return;
+
+                    if (action === 'select') {
+                        var idx = state.selectedIds.indexOf(id);
+                        if (idx === -1) {
+                            state.selectedIds.push(id);
+                        } else {
+                            state.selectedIds.splice(idx, 1);
+                        }
+                        renderNotes();
+                    } else if (action === 'pin') {
+                        note.pinned = !note.pinned;
+                        saveNotes();
+                        renderNotes();
+                        showToast(note.pinned ? 'Note pinned' : 'Note unpinned');
+                    } else if (action === 'edit') {
+                        openEditModal(id);
+                    } else if (action === 'copy') {
+                        copyTextToClipboard(note.title + '\n\n' + note.body);
+                    } else if (action === 'delete') {
+                        card.classList.add('is-leaving');
+                        setTimeout(function () {
+                            state.notes = state.notes.filter(function (n) { return n.id !== id; });
+                            state.selectedIds = state.selectedIds.filter(function (sid) { return sid !== id; });
+                            saveNotes();
+                            renderNotes();
+                            showToast('Note deleted');
+                        }, 240);
+                    }
+                });
+
+                // Edit Modal Events
+                document.getElementById('edit-pin-btn').addEventListener('click', function () {
+                    state.editPinned = !state.editPinned;
+                    updatePinButton('edit-pin-btn', 'edit-pin-label', state.editPinned);
+                });
+
+                document.getElementById('edit-categories').addEventListener('click', function (e) {
+                    var btn = e.target.closest('[data-edit-cat]');
+                    if (!btn) return;
+                    state.editCategory = btn.getAttribute('data-edit-cat');
+                    renderCategorySelectors();
+                });
+
+                document.getElementById('modal-save-btn').addEventListener('click', saveEditedNote);
+                document.getElementById('modal-cancel-btn').addEventListener('click', closeEditModal);
+                document.getElementById('modal-close-btn').addEventListener('click', closeEditModal);
+
+                document.getElementById('edit-modal').addEventListener('click', function (e) {
+                    if (e.target === e.currentTarget) closeEditModal();
+                });
+
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape' && state.editingId) {
+                        closeEditModal();
                     }
                 });
             }
 
             function initInteractions() {
                 var header = document.getElementById('site-header');
+                var composerCard = document.getElementById('composer-card');
+                var composerSheen = document.getElementById('composer-sheen');
                 var cursorRing = document.getElementById('cursor-ring');
                 var cursorDot = document.getElementById('cursor-dot');
+
                 var ringX = pointer.x;
                 var ringY = pointer.y;
 
@@ -2536,9 +2968,20 @@
                     }
                 });
 
+                if (composerCard && composerSheen) {
+                    composerCard.addEventListener('mousemove', function (e) {
+                        var rect = composerCard.getBoundingClientRect();
+                        var x = e.clientX - rect.left;
+                        var y = e.clientY - rect.top;
+                        composerSheen.style.background = 'radial-gradient(380px circle at ' + x + 'px ' + y + 'px, rgba(255, 255, 255, 0.8), rgba(110, 231, 183, 0.14) 45%, rgba(255, 255, 255, 0) 75%)';
+                    });
+                }
+
                 window.addEventListener('scroll', function () {
                     scrollY = window.scrollY || 0;
-                    if (header) header.classList.toggle('is-scrolled', scrollY > 30);
+                    if (header) {
+                        header.classList.toggle('is-scrolled', scrollY > 28);
+                    }
                 }, { passive: true });
 
                 if (isFinePointer && cursorRing && !prefersReducedMotion) {
@@ -2550,45 +2993,33 @@
                         requestAnimationFrame(updateCursorRing);
                     }
                     requestAnimationFrame(updateCursorRing);
+                }
 
-                    var activeMagEl = null;
+                if (isFinePointer && !prefersReducedMotion) {
                     document.addEventListener('mouseover', function (e) {
-                        var target = e.target.closest('.magnetic-target');
-                        if (target) {
-                            activeMagEl = target;
+                        if (e.target.closest('.magnetic-target') && cursorRing) {
                             cursorRing.classList.add('is-active');
                         }
                     });
                     document.addEventListener('mouseout', function (e) {
-                        if (activeMagEl && !activeMagEl.contains(e.relatedTarget)) {
-                            activeMagEl.style.transform = 'translate(0px, 0px)';
-                            activeMagEl = null;
+                        if (e.target.closest('.magnetic-target') && cursorRing) {
                             cursorRing.classList.remove('is-active');
                         }
                     });
-                    document.addEventListener('mousemove', function (e) {
-                        if (activeMagEl) {
-                            var rect = activeMagEl.getBoundingClientRect();
-                            var mx = (e.clientX - rect.left - rect.width * 0.5) * 0.2;
-                            var my = (e.clientY - rect.top - rect.height * 0.5) * 0.2;
-                            activeMagEl.style.transform = 'translate(' + mx.toFixed(1) + 'px, ' + my.toFixed(1) + 'px)';
-                        }
-                    });
                 }
-
-                document.querySelectorAll('.glass-panel').forEach(bindCardEffects);
             }
 
             /* =========================================================
-               Initialize Everything on Window Load
+               11. Initialize Safely on Window Load
                ========================================================= */
             window.addEventListener('load', function () {
                 loadNotes();
-                initAppEvents();
+                renderCategorySelectors();
                 renderNotes();
+                bindAppEvents();
                 runPreloader();
                 initFluidBackground();
-                initMotesAndParallax();
+                initMoteLayer();
                 initInteractions();
             });
         })();
