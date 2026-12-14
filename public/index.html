@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notes App — Sunlit Citrus Liquid Glass</title>
+    <title>Leaf Notes — Gradient Green Liquid Glass</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         /* =========================================================
-           Base Reset & Sunlit Citrus Liquid Glass Atmosphere
+           Base Reset & Gradient Green Liquid Glass Atmosphere
            ========================================================= */
         * {
             margin: 0;
@@ -20,13 +20,13 @@
 
         html {
             scroll-behavior: smooth;
-            background-color: #FFFBF2;
+            background-color: #EEFBF3;
         }
 
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #FFFBF2;
-            color: #1F1914;
+            background-color: #EEFBF3;
+            color: #0B2217;
             line-height: 1.65;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
@@ -50,12 +50,14 @@
         }
 
         ::selection {
-            background-color: rgba(255, 138, 0, 0.25);
-            color: #14100C;
+            background-color: rgba(16, 185, 129, 0.24);
+            color: #064E3B;
         }
 
         /* =========================================================
-           Fixed Background Canvases (Citrus WebGL Fluid + Glass Orbs)
+           Layer 0: Fixed WebGL Liquid Green Fluid Canvas
+           Layer 1: Floating 3D Liquid Glass Note Sculptures + Motes
+           Layer 2: Soft Luminous Mint Vignette Overlay
            ========================================================= */
         .ripple-canvas {
             position: fixed;
@@ -68,7 +70,7 @@
             display: block;
         }
 
-        .orb-layer {
+        .mote-canvas {
             position: fixed;
             top: 0;
             left: 0;
@@ -79,6 +81,85 @@
             display: block;
         }
 
+        .sculptures-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+            perspective: 1200px;
+        }
+
+        .glass-sculpture {
+            position: absolute;
+            will-change: transform;
+            filter: drop-shadow(0 22px 34px rgba(6, 95, 70, 0.14)) drop-shadow(0 4px 10px rgba(16, 185, 129, 0.10));
+            opacity: 0.92;
+        }
+
+        .sculpture-inner {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 26px;
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.62) 0%,
+                rgba(232, 253, 241, 0.28) 52%,
+                rgba(110, 231, 183, 0.22) 100%
+            );
+            backdrop-filter: blur(18px) saturate(185%);
+            -webkit-backdrop-filter: blur(18px) saturate(185%);
+            border: 1.25px solid rgba(255, 255, 255, 0.85);
+            box-shadow:
+                inset 0 2px 3px rgba(255, 255, 255, 0.95),
+                inset 0 -3px 8px rgba(16, 185, 129, 0.18),
+                inset 2px 0 6px rgba(255, 255, 255, 0.6);
+            animation: sculptureFloat var(--dur, 14s) ease-in-out infinite alternate;
+            animation-delay: var(--delay, 0s);
+        }
+
+        .sculpture-inner::after {
+            content: '';
+            position: absolute;
+            top: 6%;
+            left: 10%;
+            width: 45%;
+            height: 22%;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0));
+            transform: rotate(-12deg);
+            pointer-events: none;
+        }
+
+        @keyframes sculptureFloat {
+            0% {
+                transform: translate3d(0, 0, 0) rotateX(6deg) rotateY(-8deg) rotateZ(var(--rot-start, -6deg));
+            }
+            50% {
+                transform: translate3d(0, -16px, 24px) rotateX(-6deg) rotateY(8deg) rotateZ(var(--rot-mid, 4deg));
+            }
+            100% {
+                transform: translate3d(0, 10px, 0) rotateX(4deg) rotateY(-6deg) rotateZ(var(--rot-end, -3deg));
+            }
+        }
+
+        /* Individual Sculpture Positions */
+        .sc-sticky   { top: 13%; left: 3%;   --dur: 15s; --delay: -2s; --rot-start: -9deg; --rot-mid: 2deg;  --rot-end: -5deg; }
+        .sc-pen      { top: 18%; right: 4%;  --dur: 17s; --delay: -5s; --rot-start: 12deg; --rot-mid: 22deg; --rot-end: 10deg; }
+        .sc-pin      { top: 52%; left: 2.5%; --dur: 13s; --delay: -1s; --rot-start: -14deg;--rot-mid: -4deg; --rot-end: -10deg; }
+        .sc-clip     { top: 58%; right: 3.5%;--dur: 16s; --delay: -7s; --rot-start: 10deg; --rot-mid: -3deg; --rot-end: 8deg; }
+        .sc-bookmark { bottom: 9%; left: 7%; --dur: 18s; --delay: -4s; --rot-start: 6deg;  --rot-mid: -5deg; --rot-end: 4deg; }
+        .sc-checklist{ bottom: 11%; right: 6%;--dur: 14s;--delay: -9s; --rot-start: -7deg; --rot-mid: 5deg;  --rot-end: -4deg; }
+
+        .sc-sticky .sculpture-inner    { width: 96px; height: 96px; border-radius: 22px 22px 34px 22px; }
+        .sc-pen .sculpture-inner       { width: 88px; height: 88px; border-radius: 50%; }
+        .sc-pin .sculpture-inner       { width: 76px; height: 76px; border-radius: 50%; }
+        .sc-clip .sculpture-inner      { width: 82px; height: 82px; border-radius: 26px; }
+        .sc-bookmark .sculpture-inner  { width: 78px; height: 94px; border-radius: 20px; }
+        .sc-checklist .sculpture-inner { width: 92px; height: 92px; border-radius: 24px; }
+
         .vignette-overlay {
             position: fixed;
             top: 0;
@@ -87,33 +168,32 @@
             height: 100vh;
             z-index: 2;
             pointer-events: none;
-            background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 246, 230, 0.44) 100%);
+            background: radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.14) 0%, rgba(238, 251, 243, 0.46) 100%);
         }
 
         /* =========================================================
-           Reusable iOS Liquid Glass Surface Utility
+           Reusable Gradient Green Liquid Glass Surface Utility
            ========================================================= */
         .liquid-glass {
             position: relative;
             background: linear-gradient(
                 135deg,
-                rgba(255, 255, 255, 0.64) 0%,
-                rgba(255, 255, 255, 0.36) 48%,
-                rgba(255, 250, 240, 0.48) 100%
+                rgba(255, 255, 255, 0.62) 0%,
+                rgba(232, 253, 241, 0.38) 52%,
+                rgba(204, 245, 221, 0.34) 100%
             );
-            backdrop-filter: blur(26px) saturate(190%) brightness(1.04);
-            -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.04);
-            border: 1px solid rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(26px) saturate(185%) brightness(1.03);
+            -webkit-backdrop-filter: blur(26px) saturate(185%) brightness(1.03);
+            border: 1px solid rgba(255, 255, 255, 0.82);
             box-shadow:
-                0 16px 40px rgba(176, 98, 22, 0.10),
-                0 2px 10px rgba(176, 98, 22, 0.05),
-                inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
-                inset 0 -1.5px 3px rgba(255, 166, 60, 0.14),
-                inset 1.5px 0 2px rgba(255, 255, 255, 0.55);
+                0 16px 40px rgba(6, 95, 70, 0.11),
+                0 2px 10px rgba(6, 95, 70, 0.05),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+                inset 0 -1.5px 4px rgba(16, 185, 129, 0.14),
+                inset 1.5px 0 2px rgba(255, 255, 255, 0.58);
             overflow: hidden;
         }
 
-        /* Glossy top-edge liquid reflection band */
         .liquid-glass::before {
             content: '';
             position: absolute;
@@ -133,12 +213,11 @@
             position: fixed;
             inset: 0;
             z-index: 9999;
-            background: radial-gradient(circle at 30% 30%, #FFF7D6 0%, #FFE4C4 48%, #FFFBF2 100%);
+            background: radial-gradient(circle at 28% 28%, #EEFBF3 0%, #CCF5DD 52%, #E2FAEC 100%);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 20px;
             transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
         }
 
@@ -153,31 +232,31 @@
             flex-direction: column;
             align-items: center;
             gap: 14px;
-            padding: 32px 46px;
+            padding: 34px 48px;
             border-radius: 36px;
         }
 
-        .preloader-star {
-            width: 42px;
-            height: 42px;
-            color: #F06A00;
-            filter: drop-shadow(0 0 14px rgba(255, 138, 0, 0.45));
-            animation: starPulse 2s ease-in-out infinite;
+        .preloader-icon {
+            width: 48px;
+            height: 48px;
+            color: #059669;
+            filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.42));
+            animation: iconBreathe 2s ease-in-out infinite;
         }
 
         .preloader-count {
             font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: 30px;
+            font-size: 32px;
             font-weight: 500;
             font-style: italic;
             letter-spacing: 0.14em;
-            color: #1F1914;
+            color: #0B2217;
         }
 
         .preloader-line {
-            width: 150px;
-            height: 3px;
-            background-color: rgba(31, 25, 20, 0.10);
+            width: 156px;
+            height: 3.5px;
+            background-color: rgba(11, 34, 23, 0.10);
             overflow: hidden;
             border-radius: 999px;
         }
@@ -185,13 +264,13 @@
         .preloader-fill {
             width: 0%;
             height: 100%;
-            background: linear-gradient(90deg, #F59E0B, #F97316, #84CC16);
+            background: linear-gradient(90deg, #6EE7B7, #10B981, #047857);
             transition: width 0.1s linear;
         }
 
-        @keyframes starPulse {
-            0%, 100% { transform: scale(0.92) rotate(0deg); opacity: 0.8; }
-            50% { transform: scale(1.12) rotate(18deg); opacity: 1; }
+        @keyframes iconBreathe {
+            0%, 100% { transform: scale(0.94) rotate(-3deg); opacity: 0.85; }
+            50% { transform: scale(1.08) rotate(4deg); opacity: 1; }
         }
 
         /* =========================================================
@@ -204,10 +283,10 @@
             width: 36px;
             height: 36px;
             border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08));
-            border: 1px solid rgba(255, 255, 255, 0.85);
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.6), rgba(110, 231, 183, 0.12));
+            border: 1px solid rgba(255, 255, 255, 0.88);
             box-shadow:
-                0 6px 18px rgba(240, 106, 0, 0.18),
+                0 6px 18px rgba(4, 120, 87, 0.16),
                 inset 0 1px 2px rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(4px) saturate(160%);
             -webkit-backdrop-filter: blur(4px) saturate(160%);
@@ -225,8 +304,8 @@
             width: 6px;
             height: 6px;
             border-radius: 50%;
-            background-color: #E65C00;
-            box-shadow: 0 0 10px rgba(255, 138, 0, 0.65);
+            background-color: #059669;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.75);
             pointer-events: none;
             z-index: 9001;
             transform: translate(-50%, -50%);
@@ -238,7 +317,7 @@
             width: 54px;
             height: 54px;
             border-color: rgba(255, 255, 255, 1);
-            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.65), rgba(255, 179, 71, 0.16));
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.68), rgba(16, 185, 129, 0.18));
         }
 
         @media (hover: none), (pointer: coarse) {
@@ -264,7 +343,7 @@
         }
 
         /* =========================================================
-           Floating iOS Liquid Glass Navigation Pill Bar
+           Floating Liquid Glass Header Pill Bar
            ========================================================= */
         .site-header {
             position: fixed;
@@ -283,7 +362,7 @@
 
         .header-bar {
             pointer-events: auto;
-            max-width: 1080px;
+            max-width: 1090px;
             margin: 0 auto;
             padding: 10px 20px;
             border-radius: 999px;
@@ -296,9 +375,9 @@
         }
 
         .site-header.is-scrolled .header-bar {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.52) 100%);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.80) 0%, rgba(232, 253, 241, 0.58) 100%);
             box-shadow:
-                0 18px 42px rgba(176, 98, 22, 0.14),
+                0 18px 42px rgba(6, 95, 70, 0.15),
                 inset 0 1.5px 1px rgba(255, 255, 255, 0.98);
         }
 
@@ -307,30 +386,30 @@
             align-items: center;
             gap: 10px;
             font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: 25px;
+            font-size: 26px;
             font-weight: 600;
             letter-spacing: 0.02em;
-            color: #1A1410;
+            color: #0B2217;
             flex-shrink: 0;
         }
 
         .brand-mark em {
             font-style: italic;
             font-weight: 400;
-            color: #D95300;
+            color: #047857;
         }
 
-        .brand-star {
-            width: 17px;
-            height: 17px;
-            color: #F06A00;
-            filter: drop-shadow(0 0 6px rgba(240, 106, 0, 0.45));
+        .brand-icon {
+            width: 22px;
+            height: 22px;
+            color: #059669;
+            filter: drop-shadow(0 2px 6px rgba(16, 185, 129, 0.35));
         }
 
         .nav-search-wrap {
             flex: 1;
-            min-width: 180px;
-            max-width: 380px;
+            min-width: 190px;
+            max-width: 400px;
             position: relative;
             display: flex;
             align-items: center;
@@ -341,31 +420,56 @@
             left: 14px;
             width: 15px;
             height: 15px;
-            color: rgba(31, 25, 20, 0.52);
+            color: #2D4F3E;
+            opacity: 0.7;
             pointer-events: none;
         }
 
         .nav-search-input {
             width: 100%;
-            padding: 9px 16px 9px 38px;
+            padding: 9px 36px 9px 38px;
             border-radius: 999px;
             font-size: 13.5px;
-            color: #1F1914;
-            background: rgba(255, 255, 255, 0.65);
-            border: 1px solid rgba(255, 255, 255, 0.88);
-            box-shadow: inset 0 1px 3px rgba(176, 98, 22, 0.06);
+            color: #0B2217;
+            background: rgba(255, 255, 255, 0.68);
+            border: 1px solid rgba(255, 255, 255, 0.90);
+            box-shadow: inset 0 1px 3px rgba(6, 95, 70, 0.06);
             outline: none;
             transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
         }
 
         .nav-search-input::placeholder {
-            color: rgba(31, 25, 20, 0.48);
+            color: rgba(45, 79, 62, 0.56);
         }
 
         .nav-search-input:focus {
-            background: rgba(255, 255, 255, 0.92);
-            border-color: rgba(234, 88, 12, 0.45);
-            box-shadow: 0 0 0 3px rgba(255, 138, 0, 0.14);
+            background: rgba(255, 255, 255, 0.94);
+            border-color: rgba(16, 185, 129, 0.5);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        .search-clear-btn {
+            position: absolute;
+            right: 10px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #065F46;
+            background: rgba(204, 245, 221, 0.85);
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .search-clear-btn.is-visible {
+            display: inline-flex;
+        }
+
+        .search-clear-btn:hover {
+            background: rgba(110, 231, 183, 0.85);
+            transform: scale(1.06);
         }
 
         .nav-actions {
@@ -378,16 +482,16 @@
         .notes-count-badge {
             font-size: 12px;
             font-weight: 600;
-            letter-spacing: 0.06em;
-            color: #9A3412;
-            background: rgba(255, 255, 255, 0.78);
+            letter-spacing: 0.05em;
+            color: #065F46;
+            background: rgba(255, 255, 255, 0.80);
             border: 1px solid rgba(255, 255, 255, 0.95);
             padding: 6px 13px;
             border-radius: 999px;
-            box-shadow: 0 3px 10px rgba(176, 98, 22, 0.07);
+            box-shadow: 0 3px 10px rgba(6, 95, 70, 0.08);
         }
 
-        .btn-prism {
+        .btn-emerald {
             position: relative;
             display: inline-flex;
             align-items: center;
@@ -400,17 +504,17 @@
             letter-spacing: 0.06em;
             text-transform: uppercase;
             color: #FFFFFF;
-            background: linear-gradient(135deg, #FF7A18 0%, #EA580C 52%, #D97706 100%);
+            background: linear-gradient(135deg, #10B981 0%, #059669 52%, #047857 100%);
             border: 1px solid rgba(255, 255, 255, 0.55);
             box-shadow:
-                0 10px 26px rgba(234, 88, 12, 0.28),
-                inset 0 1.5px 1px rgba(255, 255, 255, 0.65);
+                0 10px 26px rgba(5, 150, 105, 0.30),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.62);
             transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
         }
 
-        .btn-prism:hover {
+        .btn-emerald:hover {
             box-shadow:
-                0 14px 34px rgba(234, 88, 12, 0.42),
+                0 14px 34px rgba(4, 120, 87, 0.42),
                 inset 0 1.5px 2px rgba(255, 255, 255, 0.85);
         }
 
@@ -423,18 +527,18 @@
             border-radius: 999px;
             font-size: 13px;
             font-weight: 600;
-            letter-spacing: 0.05em;
-            color: #1F1914;
+            letter-spacing: 0.04em;
+            color: #0B2217;
             transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.25s ease;
         }
 
         .btn-glass:hover {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(255, 248, 232, 0.78));
-            box-shadow: 0 10px 24px rgba(176, 98, 22, 0.14);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.90), rgba(232, 253, 241, 0.82));
+            box-shadow: 0 10px 24px rgba(6, 95, 70, 0.14);
         }
 
         /* =========================================================
-           Hero / Editorial Header & Note Composer
+           Hero / Editorial Header & Quick Note Composer
            ========================================================= */
         main {
             flex: 1;
@@ -445,7 +549,7 @@
         .hero-header {
             text-align: center;
             max-width: 760px;
-            margin: 0 auto 32px;
+            margin: 0 auto 30px;
         }
 
         .hero-eyebrow {
@@ -456,10 +560,10 @@
             font-weight: 600;
             letter-spacing: 0.22em;
             text-transform: uppercase;
-            color: #C2410C;
+            color: #047857;
             padding: 7px 16px;
             border-radius: 999px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         .hero-title {
@@ -468,20 +572,20 @@
             font-weight: 500;
             line-height: 1.05;
             letter-spacing: -0.015em;
-            color: #1A1410;
+            color: #0B2217;
             margin-bottom: 10px;
-            text-shadow: 0 2px 20px rgba(255, 255, 255, 0.65);
+            text-shadow: 0 2px 20px rgba(255, 255, 255, 0.72);
         }
 
         .hero-title em {
             font-style: italic;
             font-weight: 400;
-            color: #D95300;
+            color: #047857;
         }
 
         .hero-subtitle {
             font-size: 15px;
-            color: rgba(31, 25, 20, 0.72);
+            color: #2D4F3E;
         }
 
         .reveal-word {
@@ -526,8 +630,8 @@
 
         /* Note Composer Card */
         .composer-card {
-            max-width: 820px;
-            margin: 0 auto 36px;
+            max-width: 840px;
+            margin: 0 auto 34px;
         }
 
         .composer-card > * {
@@ -548,7 +652,7 @@
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-size: 28px;
             font-weight: 600;
-            color: #1A1410;
+            color: #0B2217;
             background: transparent;
             border: none;
             outline: none;
@@ -556,7 +660,7 @@
         }
 
         .composer-title-input::placeholder {
-            color: rgba(31, 25, 20, 0.38);
+            color: rgba(45, 79, 62, 0.44);
             font-style: italic;
             font-weight: 400;
         }
@@ -569,23 +673,23 @@
             border-radius: 999px;
             font-size: 12px;
             font-weight: 600;
-            color: rgba(31, 25, 20, 0.65);
-            background: rgba(255, 255, 255, 0.58);
-            border: 1px solid rgba(255, 255, 255, 0.85);
+            color: #2D4F3E;
+            background: rgba(255, 255, 255, 0.62);
+            border: 1px solid rgba(255, 255, 255, 0.88);
             flex-shrink: 0;
             transition: all 0.25s ease;
         }
 
         .pin-toggle-btn:hover {
-            background: rgba(255, 255, 255, 0.88);
-            color: #C2410C;
+            background: rgba(255, 255, 255, 0.92);
+            color: #047857;
         }
 
         .pin-toggle-btn.is-pinned {
-            background: linear-gradient(135deg, rgba(255, 237, 213, 0.95), rgba(254, 215, 170, 0.85));
-            color: #C2410C;
-            border-color: rgba(249, 115, 22, 0.45);
-            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.14);
+            background: linear-gradient(135deg, rgba(204, 245, 221, 0.95), rgba(167, 243, 208, 0.88));
+            color: #065F46;
+            border-color: rgba(16, 185, 129, 0.5);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.16);
         }
 
         .composer-textarea {
@@ -594,9 +698,9 @@
             resize: vertical;
             font-size: 15px;
             line-height: 1.7;
-            color: #2E241C;
-            background: rgba(255, 255, 255, 0.42);
-            border: 1px solid rgba(255, 255, 255, 0.72);
+            color: #0B2217;
+            background: rgba(255, 255, 255, 0.48);
+            border: 1px solid rgba(255, 255, 255, 0.78);
             border-radius: 18px;
             padding: 14px 16px;
             outline: none;
@@ -605,13 +709,13 @@
         }
 
         .composer-textarea::placeholder {
-            color: rgba(31, 25, 20, 0.45);
+            color: rgba(45, 79, 62, 0.52);
         }
 
         .composer-textarea:focus {
-            background: rgba(255, 255, 255, 0.78);
-            border-color: rgba(234, 88, 12, 0.4);
-            box-shadow: 0 0 0 3px rgba(255, 138, 0, 0.12);
+            background: rgba(255, 255, 255, 0.84);
+            border-color: rgba(16, 185, 129, 0.45);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
         }
 
         .composer-footer {
@@ -630,27 +734,36 @@
         }
 
         .cat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             font-size: 12.5px;
             font-weight: 500;
-            color: #2E241C;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.42));
-            border: 1px solid rgba(255, 255, 255, 0.88);
-            padding: 6px 14px;
+            color: #2D4F3E;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(232, 253, 241, 0.48));
+            border: 1px solid rgba(255, 255, 255, 0.90);
+            padding: 6px 13px;
             border-radius: 999px;
             transition: all 0.22s ease;
         }
 
+        .cat-pill svg {
+            width: 13px;
+            height: 13px;
+            flex-shrink: 0;
+        }
+
         .cat-pill:hover {
             transform: translateY(-1px);
-            background: rgba(255, 255, 255, 0.94);
-            color: #C2410C;
+            background: rgba(255, 255, 255, 0.96);
+            color: #047857;
         }
 
         .cat-pill.is-selected {
-            background: linear-gradient(135deg, #FF7A18, #EA580C);
+            background: linear-gradient(135deg, #10B981, #059669);
             color: #FFFFFF;
             border-color: rgba(255, 255, 255, 0.55);
-            box-shadow: 0 6px 16px rgba(234, 88, 12, 0.24);
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
         }
 
         .composer-submit-group {
@@ -661,7 +774,7 @@
 
         .shortcut-hint {
             font-size: 11.5px;
-            color: rgba(31, 25, 20, 0.52);
+            color: rgba(45, 79, 62, 0.65);
             letter-spacing: 0.03em;
         }
 
@@ -672,9 +785,9 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
+            gap: 14px;
             flex-wrap: wrap;
-            margin-bottom: 28px;
+            margin-bottom: 26px;
             padding: 12px 18px;
             border-radius: 24px;
         }
@@ -692,27 +805,44 @@
         }
 
         .filter-pill {
-            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
             font-weight: 500;
-            color: rgba(31, 25, 20, 0.78);
-            background: rgba(255, 255, 255, 0.55);
-            border: 1px solid rgba(255, 255, 255, 0.82);
-            padding: 7px 15px;
+            color: #2D4F3E;
+            background: rgba(255, 255, 255, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.84);
+            padding: 7px 13px;
             border-radius: 999px;
             transition: all 0.22s ease;
         }
 
+        .filter-count {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.14);
+            color: #047857;
+        }
+
         .filter-pill:hover {
-            background: rgba(255, 255, 255, 0.9);
-            color: #C2410C;
+            background: rgba(255, 255, 255, 0.92);
+            color: #047857;
         }
 
         .filter-pill.is-active {
-            background: linear-gradient(135deg, rgba(255, 237, 213, 0.95), rgba(255, 255, 255, 0.95));
-            color: #C2410C;
+            background: linear-gradient(135deg, rgba(204, 245, 221, 0.96), rgba(255, 255, 255, 0.95));
+            color: #065F46;
             font-weight: 600;
-            border-color: rgba(249, 115, 22, 0.45);
-            box-shadow: 0 5px 14px rgba(234, 88, 12, 0.12);
+            border-color: rgba(16, 185, 129, 0.48);
+            box-shadow: 0 5px 14px rgba(16, 185, 129, 0.14);
+        }
+
+        .filter-pill.is-active .filter-count {
+            background: #059669;
+            color: #FFFFFF;
         }
 
         .sort-wrap {
@@ -721,20 +851,18 @@
             gap: 8px;
         }
 
-        .sort-label {
-            font-size: 12px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: rgba(31, 25, 20, 0.58);
+        .sort-icon {
+            width: 15px;
+            height: 15px;
+            color: #047857;
         }
 
         .sort-select {
             font-size: 13px;
             font-weight: 500;
-            color: #1F1914;
-            background: rgba(255, 255, 255, 0.78);
-            border: 1px solid rgba(255, 255, 255, 0.92);
+            color: #0B2217;
+            background: rgba(255, 255, 255, 0.80);
+            border: 1px solid rgba(255, 255, 255, 0.94);
             border-radius: 999px;
             padding: 7px 14px;
             outline: none;
@@ -756,10 +884,19 @@
             flex-direction: column;
             justify-content: space-between;
             border-radius: 28px;
-            padding: 26px 26px 22px;
+            padding: 24px 24px 20px;
             transform-style: preserve-3d;
             transition: transform 0.22s ease-out, border-color 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease;
             animation: cardEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .note-crystal.is-pinned-card {
+            border-color: rgba(110, 231, 183, 0.88);
+            box-shadow:
+                0 18px 44px rgba(5, 150, 105, 0.14),
+                0 0 0 1px rgba(16, 185, 129, 0.22),
+                inset 0 1.5px 1.5px rgba(255, 255, 255, 0.98),
+                inset 0 -2px 6px rgba(16, 185, 129, 0.18);
         }
 
         @keyframes cardEnter {
@@ -793,9 +930,9 @@
         .note-crystal:hover {
             border-color: rgba(255, 255, 255, 0.98);
             box-shadow:
-                0 24px 52px rgba(176, 98, 22, 0.16),
-                -6px 0 26px rgba(255, 168, 38, 0.16),
-                6px 0 26px rgba(132, 204, 22, 0.14),
+                0 24px 52px rgba(6, 95, 70, 0.16),
+                -6px 0 26px rgba(110, 231, 183, 0.24),
+                6px 0 26px rgba(16, 185, 129, 0.16),
                 inset 0 2px 2px rgba(255, 255, 255, 1);
         }
 
@@ -810,35 +947,28 @@
         .note-badges {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             flex-wrap: wrap;
         }
 
         .note-category-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
             font-size: 11px;
             font-weight: 600;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.06em;
             text-transform: uppercase;
-            color: #9A3412;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(255, 237, 213, 0.72));
+            color: #065F46;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(204, 245, 221, 0.78));
             border: 1px solid rgba(255, 255, 255, 0.92);
-            padding: 4px 12px;
+            padding: 4px 11px;
             border-radius: 999px;
         }
 
-        .note-category-badge[data-cat="Work"] {
-            color: #B45309;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(254, 243, 199, 0.8));
-        }
-
-        .note-category-badge[data-cat="Ideas"] {
-            color: #4D7C0F;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(236, 252, 203, 0.8));
-        }
-
-        .note-category-badge[data-cat="Study"] {
-            color: #C2410C;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(255, 228, 214, 0.8));
+        .note-category-badge svg {
+            width: 12px;
+            height: 12px;
         }
 
         .pin-indicator {
@@ -847,16 +977,16 @@
             gap: 4px;
             font-size: 11px;
             font-weight: 600;
-            color: #EA580C;
-            background: rgba(255, 237, 213, 0.85);
-            border: 1px solid rgba(249, 115, 22, 0.35);
+            color: #047857;
+            background: rgba(167, 243, 208, 0.72);
+            border: 1px solid rgba(16, 185, 129, 0.38);
             padding: 3px 9px;
             border-radius: 999px;
         }
 
         .note-timestamp {
             font-size: 11.5px;
-            color: rgba(31, 25, 20, 0.54);
+            color: rgba(45, 79, 62, 0.65);
             white-space: nowrap;
         }
 
@@ -865,14 +995,14 @@
             font-size: 27px;
             font-weight: 600;
             line-height: 1.2;
-            color: #1A1410;
+            color: #0B2217;
             margin-bottom: 10px;
             word-break: break-word;
         }
 
         .note-body {
             font-size: 14.5px;
-            color: rgba(31, 25, 20, 0.78);
+            color: #2D4F3E;
             line-height: 1.7;
             white-space: pre-wrap;
             word-break: break-word;
@@ -883,9 +1013,15 @@
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            gap: 8px;
+            gap: 7px;
             padding-top: 14px;
-            border-top: 1px solid rgba(31, 25, 20, 0.08);
+            border-top: 1px solid rgba(11, 34, 23, 0.08);
+            opacity: 0.82;
+            transition: opacity 0.25s ease;
+        }
+
+        .note-crystal:hover .note-actions {
+            opacity: 1;
         }
 
         .icon-action-btn {
@@ -897,27 +1033,32 @@
             border-radius: 999px;
             font-size: 12px;
             font-weight: 500;
-            color: rgba(31, 25, 20, 0.72);
-            background: rgba(255, 255, 255, 0.62);
-            border: 1px solid rgba(255, 255, 255, 0.86);
+            color: #2D4F3E;
+            background: rgba(255, 255, 255, 0.66);
+            border: 1px solid rgba(255, 255, 255, 0.88);
             transition: all 0.22s ease;
+        }
+
+        .icon-action-btn svg {
+            width: 13px;
+            height: 13px;
         }
 
         .icon-action-btn:hover {
             background: rgba(255, 255, 255, 0.96);
-            color: #EA580C;
-            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.12);
+            color: #059669;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14);
         }
 
         .icon-action-btn.is-pinned-active {
-            color: #EA580C;
-            background: rgba(255, 237, 213, 0.9);
-            border-color: rgba(249, 115, 22, 0.4);
+            color: #047857;
+            background: rgba(204, 245, 221, 0.92);
+            border-color: rgba(16, 185, 129, 0.45);
         }
 
         .icon-action-btn.delete-btn:hover {
             color: #DC2626;
-            background: rgba(254, 226, 226, 0.9);
+            background: rgba(254, 226, 226, 0.92);
             border-color: rgba(220, 38, 38, 0.3);
         }
 
@@ -925,7 +1066,7 @@
         .empty-state {
             grid-column: 1 / -1;
             text-align: center;
-            padding: 60px 24px;
+            padding: 58px 24px;
             border-radius: 28px;
         }
 
@@ -934,25 +1075,25 @@
             z-index: 2;
         }
 
-        .empty-star {
-            width: 32px;
-            height: 32px;
-            color: #F06A00;
+        .empty-illustration {
+            width: 56px;
+            height: 56px;
+            color: #059669;
             margin-bottom: 14px;
-            opacity: 0.75;
+            filter: drop-shadow(0 6px 14px rgba(16, 185, 129, 0.28));
         }
 
         .empty-title {
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-size: 30px;
             font-weight: 500;
-            color: #1A1410;
+            color: #0B2217;
             margin-bottom: 6px;
         }
 
         .empty-desc {
             font-size: 14.5px;
-            color: rgba(31, 25, 20, 0.65);
+            color: #2D4F3E;
         }
 
         /* =========================================================
@@ -962,9 +1103,9 @@
             position: fixed;
             inset: 0;
             z-index: 2000;
-            background: rgba(31, 25, 20, 0.28);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            background: rgba(6, 78, 59, 0.24);
+            backdrop-filter: blur(9px);
+            -webkit-backdrop-filter: blur(9px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -981,12 +1122,12 @@
 
         .modal-card {
             width: 100%;
-            max-width: 600px;
+            max-width: 610px;
             border-radius: 30px;
             padding: 28px;
             transform: translateY(18px) scale(0.97);
             transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 250, 240, 0.76) 100%);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(232, 253, 241, 0.78) 100%);
         }
 
         .modal-backdrop.is-open .modal-card {
@@ -1002,19 +1143,26 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 18px;
+            gap: 12px;
+            margin-bottom: 16px;
         }
 
         .modal-heading {
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-size: 28px;
             font-weight: 600;
-            color: #1A1410;
+            color: #0B2217;
         }
 
         .modal-heading em {
             font-style: italic;
-            color: #D95300;
+            color: #047857;
+        }
+
+        .modal-header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .modal-close-btn {
@@ -1024,16 +1172,16 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: rgba(255, 255, 255, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.9);
-            color: #1F1914;
+            background: rgba(255, 255, 255, 0.76);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            color: #0B2217;
             font-size: 18px;
             transition: background 0.2s ease, color 0.2s ease;
         }
 
         .modal-close-btn:hover {
             background: #FFFFFF;
-            color: #EA580C;
+            color: #059669;
         }
 
         .modal-footer {
@@ -1068,7 +1216,7 @@
             border-radius: 999px;
             font-size: 13.5px;
             font-weight: 600;
-            color: #1A1410;
+            color: #0B2217;
             animation: toastIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
@@ -1080,8 +1228,8 @@
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #FF7A18, #84CC16);
-            box-shadow: 0 0 8px rgba(234, 88, 12, 0.5);
+            background: linear-gradient(135deg, #6EE7B7, #059669);
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
         }
 
         @keyframes toastIn {
@@ -1095,10 +1243,10 @@
         }
 
         /* =========================================================
-           Minimal Footer with Water-Reflection Shimmer
+           Minimal Footer with Botanical Water-Reflection Shimmer
            ========================================================= */
         .site-footer {
-            padding: 40px 0 36px;
+            padding: 36px 0 34px;
             text-align: center;
         }
 
@@ -1106,15 +1254,15 @@
             width: 220px;
             height: 2px;
             margin: 0 auto 12px;
-            background: linear-gradient(90deg, rgba(249, 115, 22, 0), rgba(249, 115, 22, 0.65), rgba(132, 204, 22, 0.65), rgba(132, 204, 22, 0));
-            box-shadow: 0 0 14px rgba(249, 115, 22, 0.28);
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0), rgba(16, 185, 129, 0.65), rgba(110, 231, 183, 0.7), rgba(16, 185, 129, 0));
+            box-shadow: 0 0 14px rgba(16, 185, 129, 0.28);
         }
 
         .footer-reflection {
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-size: 22px;
             font-style: italic;
-            color: rgba(31, 25, 20, 0.24);
+            color: rgba(6, 95, 70, 0.24);
             transform: scaleY(-0.78);
             filter: blur(1.4px);
             user-select: none;
@@ -1129,13 +1277,20 @@
 
         .footer-copy {
             font-size: 13px;
-            color: rgba(31, 25, 20, 0.60);
-            letter-spacing: 0.05em;
+            color: rgba(45, 79, 62, 0.72);
+            letter-spacing: 0.04em;
         }
 
         /* =========================================================
            Responsive Adjustments & Reduced Motion
            ========================================================= */
+        @media (max-width: 960px) {
+            .glass-sculpture {
+                opacity: 0.55;
+                transform: scale(0.82);
+            }
+        }
+
         @media (max-width: 768px) {
             .site-header {
                 top: 10px;
@@ -1163,7 +1318,9 @@
                 padding: 20px;
             }
 
-            .shortcut-hint {
+            .shortcut-hint,
+            .sc-pin,
+            .sc-clip {
                 display: none;
             }
 
@@ -1177,7 +1334,7 @@
 
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
-            .preloader-star, .footer-reflection { animation: none; }
+            .preloader-icon, .footer-reflection, .sculpture-inner { animation: none; }
             .reveal-word, .note-crystal {
                 opacity: 1;
                 transform: none;
@@ -1190,20 +1347,92 @@
 </head>
 <body>
 
-    <!-- Full-Screen WebGL Sunlit Citrus Liquid Fluid Refraction Shader -->
+    <!-- Layer 0: Full-Screen WebGL Liquid Green Fluid Refraction Shader -->
     <canvas id="ripple-canvas" class="ripple-canvas" aria-hidden="true"></canvas>
 
-    <!-- Floating Refractive Liquid Glass Droplets & Sparkle Motes -->
-    <canvas id="orb-layer" class="orb-layer" aria-hidden="true"></canvas>
+    <!-- Layer 1A: Floating Luminous Mint Sparkle Motes -->
+    <canvas id="mote-canvas" class="mote-canvas" aria-hidden="true"></canvas>
 
-    <!-- Soft Luminous Vignette Overlay -->
+    <!-- Layer 1B: Floating 3D Liquid Glass Note Sculptures -->
+    <div id="sculptures-layer" class="sculptures-layer" aria-hidden="true">
+        <!-- 1. Folded Sticky Note / Glass Page -->
+        <div class="glass-sculpture sc-sticky" data-depth="0.45">
+            <div class="sculpture-inner">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                    <path d="M10 8h28a2 2 0 0 1 2 2v20l-10 10H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z" fill="rgba(255,255,255,0.45)" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M30 40V32a2 2 0 0 1 2-2h8" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="15" y1="17" x2="33" y2="17" stroke="#047857" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+                    <line x1="15" y1="23" x2="29" y2="23" stroke="#047857" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>
+                    <line x1="15" y1="29" x2="24" y2="29" stroke="#047857" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- 2. Glass Fountain Pen / Stylus -->
+        <div class="glass-sculpture sc-pen" data-depth="0.65">
+            <div class="sculpture-inner">
+                <svg width="44" height="44" viewBox="0 0 48 48" fill="none">
+                    <path d="M33 9l6 6-19 19-9 3 3-9L33 9z" fill="rgba(167,243,208,0.45)" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M28 14l6 6" stroke="#047857" stroke-width="1.8" stroke-linecap="round"/>
+                    <circle cx="21" cy="27" r="2" fill="#059669"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- 3. Glass Pushpin -->
+        <div class="glass-sculpture sc-pin" data-depth="0.55">
+            <div class="sculpture-inner">
+                <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
+                    <path d="M24 30v10" stroke="#047857" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M17 11h14l-2 9 5 5v3H14v-3l5-5-2-9z" fill="rgba(255,255,255,0.52)" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- 4. Glass Paperclip -->
+        <div class="glass-sculpture sc-clip" data-depth="0.72">
+            <div class="sculpture-inner">
+                <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
+                    <path d="M31 15L17.5 28.5a4.5 4.5 0 0 0 6.36 6.36l13.5-13.5a8 8 0 0 0-11.31-11.31L12.5 23.5a11.5 11.5 0 0 0 16.26 16.26L38 30.5" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- 5. Glass Bookmark Ribbon -->
+        <div class="glass-sculpture sc-bookmark" data-depth="0.50">
+            <div class="sculpture-inner">
+                <svg width="40" height="44" viewBox="0 0 48 48" fill="none">
+                    <path d="M14 10a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v31l-10-7-10 7V10z" fill="rgba(167,243,208,0.42)" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M20 16h8" stroke="#047857" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- 6. Glass Checklist / Memo Tile -->
+        <div class="glass-sculpture sc-checklist" data-depth="0.60">
+            <div class="sculpture-inner">
+                <svg width="44" height="44" viewBox="0 0 48 48" fill="none">
+                    <rect x="10" y="9" width="28" height="30" rx="5" fill="rgba(255,255,255,0.45)" stroke="#059669" stroke-width="1.8"/>
+                    <path d="M16 19l2.5 2.5L23 17" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="27" y1="19" x2="33" y2="19" stroke="#047857" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>
+                    <path d="M16 29l2.5 2.5L23 27" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="27" y1="29" x2="33" y2="29" stroke="#047857" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Layer 2: Soft Luminous Mint Vignette Overlay -->
     <div class="vignette-overlay" aria-hidden="true"></div>
 
-    <!-- Brief Intro Preloader Curtain -->
+    <!-- Intro Preloader Curtain -->
     <div id="intro-curtain" class="intro-curtain" aria-hidden="true">
         <div class="liquid-glass preloader-pill">
-            <svg class="preloader-star" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"></path>
+            <svg class="preloader-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 8h20a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H11a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z" fill="rgba(167,243,208,0.4)"/>
+                <line x1="15" y1="17" x2="27" y2="17"/>
+                <line x1="15" y1="24" x2="24" y2="24"/>
+                <path d="M36 14l5 5-13 13-6 1.5 1.5-6L36 14z" fill="rgba(255,255,255,0.85)"/>
             </svg>
             <div id="preloader-count" class="preloader-count">0%</div>
             <div class="preloader-line">
@@ -1219,14 +1448,16 @@
     <!-- Main Application Content -->
     <div class="page-content">
 
-        <!-- Floating iOS Liquid Glass Navigation Pill Bar -->
+        <!-- Floating Liquid Glass Navigation Pill Bar -->
         <header id="site-header" class="site-header">
             <div class="header-bar liquid-glass">
                 <a href="#top" class="brand-mark magnetic-target">
-                    <svg class="brand-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M12 0L14.4 9.6L24 12L14.4 14.4L12 24L9.6 14.4L0 12L9.6 9.6L12 0Z"></path>
+                    <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"></path>
+                        <path d="M8 7h6"></path>
+                        <path d="M8 11h4"></path>
                     </svg>
-                    <span>Notes <em>App</em></span>
+                    <span>Leaf <em>Notes</em></span>
                 </a>
 
                 <div class="nav-search-wrap">
@@ -1236,17 +1467,21 @@
                     </svg>
                     <input
                         id="search-input"
-                        type="search"
+                        type="text"
                         class="nav-search-input"
-                        placeholder="Search notes, ideas, or tags..."
+                        placeholder="Search notes, ideas, or categories..."
                         aria-label="Search notes"
                     >
+                    <button id="search-clear-btn" type="button" class="search-clear-btn" aria-label="Clear search">&times;</button>
                 </div>
 
                 <div class="nav-actions">
                     <span id="notes-count-badge" class="notes-count-badge">0 Notes</span>
-                    <button id="new-note-btn" type="button" class="btn-prism magnetic-target">
-                        <span>+ New Note</span>
+                    <button id="new-note-btn" type="button" class="btn-emerald magnetic-target">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 5v14M5 12h14"></path>
+                        </svg>
+                        <span>New Note</span>
                     </button>
                 </div>
             </div>
@@ -1255,24 +1490,25 @@
         <main id="top">
             <div class="content-wrap">
 
-                <!-- Compact Editorial Header -->
+                <!-- Compact Editorial Hero Header -->
                 <section class="hero-header">
                     <div class="hero-eyebrow liquid-glass">
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"></path>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
                         </svg>
-                        <span>Sunlit Citrus Workspace</span>
+                        <span>Botanical Liquid Glass Workspace</span>
                     </div>
 
                     <h1 class="hero-title">
-                        <span class="reveal-word">Your</span>
-                        <span class="reveal-word"><em>Sunlit</em></span>
+                        <span class="reveal-word">Capture</span>
+                        <span class="reveal-word"><em>Lucid</em></span>
                         <span class="reveal-word">Notes</span>
                     </h1>
-                    <p class="hero-subtitle">Capture thoughts, organize ideas, and keep everything effortlessly in reach.</p>
+                    <p class="hero-subtitle">A serene, frosted emerald space for your thoughts, checklists, and creative sparks.</p>
                 </section>
 
-                <!-- Liquid Glass Note Composer -->
+                <!-- Quick Note Composer Card -->
                 <section class="glass-panel liquid-glass composer-card" aria-label="Create a new note">
                     <div class="specular-sheen" aria-hidden="true"></div>
 
@@ -1297,41 +1533,42 @@
                     <textarea
                         id="composer-body"
                         class="composer-textarea"
-                        placeholder="Write your thoughts here... (Press Ctrl/Cmd + Enter to save)"
+                        placeholder="Write your thoughts, lists, or ideas here... (Ctrl/⌘ + Enter to save)"
                         aria-label="Note content"
                     ></textarea>
 
                     <div class="composer-footer">
-                        <div id="composer-categories" class="category-selector" role="radiogroup" aria-label="Select category">
-                            <button type="button" class="cat-pill is-selected" data-category="Personal">Personal</button>
-                            <button type="button" class="cat-pill" data-category="Work">Work</button>
-                            <button type="button" class="cat-pill" data-category="Ideas">Ideas</button>
-                            <button type="button" class="cat-pill" data-category="Study">Study</button>
-                        </div>
+                        <div id="composer-categories" class="category-selector" role="radiogroup" aria-label="Select category"></div>
 
                         <div class="composer-submit-group">
                             <span class="shortcut-hint">Ctrl/⌘ + Enter</span>
-                            <button id="add-note-btn" type="button" class="btn-prism magnetic-target">Add Note</button>
+                            <button id="add-note-btn" type="button" class="btn-emerald magnetic-target">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 20h9"></path>
+                                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                                </svg>
+                                <span>Add Note</span>
+                            </button>
                         </div>
                     </div>
                 </section>
 
                 <!-- Filter & Sort Bar -->
                 <section class="liquid-glass controls-bar" aria-label="Filter and sort notes">
-                    <div id="filter-pills" class="filter-pills">
-                        <button type="button" class="filter-pill is-active" data-filter="All">All</button>
-                        <button type="button" class="filter-pill" data-filter="Pinned">Pinned</button>
-                        <button type="button" class="filter-pill" data-filter="Personal">Personal</button>
-                        <button type="button" class="filter-pill" data-filter="Work">Work</button>
-                        <button type="button" class="filter-pill" data-filter="Ideas">Ideas</button>
-                        <button type="button" class="filter-pill" data-filter="Study">Study</button>
-                    </div>
+                    <div id="filter-pills" class="filter-pills"></div>
 
                     <div class="sort-wrap">
-                        <label for="sort-select" class="sort-label">Sort</label>
-                        <select id="sort-select" class="sort-select">
+                        <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m3 16 4 4 4-4"></path>
+                            <path d="M7 20V4"></path>
+                            <path d="M11 4h10"></path>
+                            <path d="M11 8h7"></path>
+                            <path d="M11 12h4"></path>
+                        </svg>
+                        <select id="sort-select" class="sort-select" aria-label="Sort notes">
                             <option value="newest">Newest First</option>
                             <option value="oldest">Oldest First</option>
+                            <option value="az">Title A–Z</option>
                         </select>
                     </div>
                 </section>
@@ -1342,12 +1579,12 @@
             </div>
         </main>
 
-        <!-- Minimal Footer with Water-Reflection Shimmer -->
+        <!-- Minimal Footer with Botanical Water-Reflection Shimmer -->
         <footer class="site-footer">
             <div class="content-wrap">
                 <div class="water-horizon" aria-hidden="true"></div>
-                <div class="footer-reflection" aria-hidden="true">Your Sunlit Notes</div>
-                <p class="footer-copy">Crafted with precision &amp; liquid glass light. Saved locally in your browser.</p>
+                <div class="footer-reflection" aria-hidden="true">Capture Lucid Notes</div>
+                <p class="footer-copy">Crafted in frosted emerald liquid glass. All notes are saved locally in your browser.</p>
             </div>
         </footer>
     </div>
@@ -1357,7 +1594,16 @@
         <div class="liquid-glass modal-card">
             <div class="modal-header">
                 <h2 id="edit-modal-heading" class="modal-heading">Edit <em>Note</em></h2>
-                <button id="modal-close-btn" type="button" class="modal-close-btn magnetic-target" aria-label="Close modal">&times;</button>
+                <div class="modal-header-right">
+                    <button id="edit-pin-btn" type="button" class="pin-toggle-btn magnetic-target" aria-pressed="false">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 17v5"></path>
+                            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
+                        </svg>
+                        <span id="edit-pin-label">Pin</span>
+                    </button>
+                    <button id="modal-close-btn" type="button" class="modal-close-btn magnetic-target" aria-label="Close modal">&times;</button>
+                </div>
             </div>
 
             <input
@@ -1377,16 +1623,11 @@
             ></textarea>
 
             <div class="modal-footer">
-                <div id="edit-categories" class="category-selector">
-                    <button type="button" class="cat-pill" data-category="Personal">Personal</button>
-                    <button type="button" class="cat-pill" data-category="Work">Work</button>
-                    <button type="button" class="cat-pill" data-category="Ideas">Ideas</button>
-                    <button type="button" class="cat-pill" data-category="Study">Study</button>
-                </div>
+                <div id="edit-categories" class="category-selector"></div>
 
                 <div style="display: flex; gap: 10px;">
                     <button id="modal-cancel-btn" type="button" class="btn-glass liquid-glass magnetic-target">Cancel</button>
-                    <button id="modal-save-btn" type="button" class="btn-prism magnetic-target">Save Changes</button>
+                    <button id="modal-save-btn" type="button" class="btn-emerald magnetic-target">Save Changes</button>
                 </div>
             </div>
         </div>
@@ -1399,7 +1640,8 @@
         (function () {
             'use strict';
 
-            var STORAGE_KEY = 'sunlit_liquid_notes_v1';
+            var STORAGE_KEY = 'leaf_liquid_green_notes_v1';
+            var CATEGORIES = ['Personal', 'Work', 'Ideas', 'Study', 'Tasks'];
             var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             var isFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -1415,7 +1657,22 @@
             var scrollY = window.scrollY || 0;
 
             /* =========================================================
-               1. Notes App State & Starter Data
+               1. Bespoke Note-Themed Inline SVG Icon Map
+               ========================================================= */
+            var ICONS = {
+                Personal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>',
+                Work: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>',
+                Ideas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>',
+                Study: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path></svg>',
+                Tasks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="6" height="6" rx="1"></rect><path d="m3 17 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg>',
+                pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>',
+                copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>',
+                edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>',
+                trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>'
+            };
+
+            /* =========================================================
+               2. Notes App State & Starter Data
                ========================================================= */
             var state = {
                 notes: [],
@@ -1425,7 +1682,8 @@
                 composerCategory: 'Personal',
                 composerPinned: false,
                 editingId: null,
-                editCategory: 'Personal'
+                editCategory: 'Personal',
+                editPinned: false
             };
 
             function getStarterNotes() {
@@ -1433,27 +1691,27 @@
                 return [
                     {
                         id: 'note-' + (now - 3000),
-                        title: 'Welcome to Sunlit Liquid Notes',
-                        body: 'Enjoy a calm, tactile note-taking space with WebGL citrus fluid ripples, refractive glass cards, and 3D hover tilt.\n\nTry pinning important notes, filtering by category, or pressing Ctrl/Cmd + Enter to save quickly.',
+                        title: 'Welcome to Leaf Notes',
+                        body: 'Your serene Gradient Green Liquid Glass workspace is ready.\n\nNotice the floating 3D frosted-glass sticky notes, fountain pen, and paperclips drifting behind the canvas. Press Ctrl/⌘ + Enter anytime to save a note instantly.',
                         category: 'Personal',
                         pinned: true,
-                        createdAt: now - 300000
+                        createdAt: now - 360000
                     },
                     {
                         id: 'note-' + (now - 2000),
-                        title: 'ML Model Evaluation Checklist',
-                        body: '• Split dataset into train, validation, and test sets\n• Check feature correlations and handle missing values\n• Compare baseline RMSE against tuned gradient boosting\n• Document preprocessing pipeline for reproducibility',
+                        title: 'Machine Learning Study Guide',
+                        body: '• Compare precision, recall, and F1-score on imbalanced classes\n• Tune learning rate and max depth for gradient boosting\n• Normalize numerical features before k-NN or SVM training\n• Save evaluation plots to review feature importance',
                         category: 'Study',
                         pinned: false,
-                        createdAt: now - 180000
+                        createdAt: now - 210000
                     },
                     {
                         id: 'note-' + (now - 1000),
-                        title: 'Weekend Product Ideas',
-                        body: 'Build a lightweight semantic search plugin for local markdown notes using sentence embeddings and a clean liquid-glass command palette.',
+                        title: 'Creative App Ideas',
+                        body: 'Design a minimal voice-to-note botanical journal that automatically tags thoughts into Ideas, Work, and Tasks with smooth frosted glass cards.',
                         category: 'Ideas',
                         pinned: false,
-                        createdAt: now - 60000
+                        createdAt: now - 75000
                     }
                 ];
             }
@@ -1469,7 +1727,7 @@
                         }
                     }
                 } catch (e) {
-                    // Fallback to starter notes if localStorage is unavailable
+                    // Fallback to starter notes
                 }
                 state.notes = getStarterNotes();
                 saveNotes();
@@ -1479,12 +1737,12 @@
                 try {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.notes));
                 } catch (e) {
-                    // Ignore storage quota errors gracefully
+                    // Ignore quota errors gracefully
                 }
             }
 
             /* =========================================================
-               2. Toast Notifications & Clipboard Utility
+               3. Toast Notifications & Clipboard Utility
                ========================================================= */
             function showToast(message) {
                 var stack = document.getElementById('toast-stack');
@@ -1513,9 +1771,9 @@
                 textarea.select();
                 try {
                     document.execCommand('copy');
-                    showToast('Copied to clipboard');
+                    showToast('Note copied to clipboard');
                 } catch (e) {
-                    showToast('Unable to copy');
+                    showToast('Unable to copy note');
                 }
                 document.body.removeChild(textarea);
             }
@@ -1531,9 +1789,48 @@
                 }
             }
 
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
             /* =========================================================
-               3. Render Notes Grid & Update Counters
+               4. Render Category Selectors, Filter Pills & Notes Grid
                ========================================================= */
+            function renderCategoryButtons(containerId, selectedCategory) {
+                var container = document.getElementById(containerId);
+                if (!container) return;
+                container.innerHTML = CATEGORIES.map(function (cat) {
+                    var activeClass = cat === selectedCategory ? ' is-selected' : '';
+                    return '<button type="button" class="cat-pill' + activeClass + '" data-category="' + cat + '">' +
+                        (ICONS[cat] || '') + '<span>' + cat + '</span></button>';
+                }).join('');
+            }
+
+            function renderFilterPills() {
+                var container = document.getElementById('filter-pills');
+                if (!container) return;
+
+                var counts = { All: state.notes.length, Pinned: 0 };
+                CATEGORIES.forEach(function (c) { counts[c] = 0; });
+                state.notes.forEach(function (n) {
+                    if (n.pinned) counts.Pinned++;
+                    if (typeof counts[n.category] === 'number') counts[n.category]++;
+                });
+
+                var filters = ['All', 'Pinned'].concat(CATEGORIES);
+                container.innerHTML = filters.map(function (f) {
+                    var activeClass = state.filter === f ? ' is-active' : '';
+                    var label = f === 'All' ? 'All Notes' : f;
+                    return '<button type="button" class="filter-pill' + activeClass + '" data-filter="' + f + '">' +
+                        '<span>' + label + '</span><span class="filter-count">' + counts[f] + '</span></button>';
+                }).join('');
+            }
+
             function getFilteredNotes() {
                 var query = state.search.trim().toLowerCase();
                 var list = state.notes.filter(function (note) {
@@ -1548,6 +1845,9 @@
 
                 list.sort(function (a, b) {
                     if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+                    if (state.sort === 'az') {
+                        return (a.title || '').localeCompare(b.title || '');
+                    }
                     return state.sort === 'newest' ? b.createdAt - a.createdAt : a.createdAt - b.createdAt;
                 });
 
@@ -1566,6 +1866,7 @@
                 if (!grid) return;
 
                 updateCountBadge();
+                renderFilterPills();
                 var notes = getFilteredNotes();
                 grid.innerHTML = '';
 
@@ -1573,22 +1874,25 @@
                     var empty = document.createElement('div');
                     empty.className = 'empty-state liquid-glass';
                     empty.innerHTML =
-                        '<svg class="empty-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
-                            '<path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"></path>' +
+                        '<svg class="empty-illustration" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                            '<path d="M10 8h28a2 2 0 0 1 2 2v20l-10 10H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z" fill="rgba(167,243,208,0.35)"/>' +
+                            '<path d="M30 40V32a2 2 0 0 1 2-2h8"/>' +
+                            '<line x1="15" y1="18" x2="31" y2="18"/>' +
+                            '<line x1="15" y1="25" x2="25" y2="25"/>' +
                         '</svg>' +
-                        '<h3 class="empty-title">No notes found</h3>' +
-                        '<p class="empty-desc">Try adjusting your search or filter, or write a new sunlit note above.</p>';
+                        '<h3 class="empty-title">No matching notes</h3>' +
+                        '<p class="empty-desc">Try clearing your search or filter, or compose a fresh note above.</p>';
                     grid.appendChild(empty);
                     return;
                 }
 
                 notes.forEach(function (note) {
                     var card = document.createElement('article');
-                    card.className = 'note-crystal liquid-glass';
+                    card.className = 'note-crystal liquid-glass' + (note.pinned ? ' is-pinned-card' : '');
                     card.setAttribute('data-id', note.id);
 
                     var pinBadgeHtml = note.pinned
-                        ? '<span class="pin-indicator">Pinned</span>'
+                        ? '<span class="pin-indicator">' + ICONS.pin.replace('<svg ', '<svg width="11" height="11" ') + '<span>Pinned</span></span>'
                         : '';
 
                     card.innerHTML =
@@ -1597,7 +1901,7 @@
                             '<div>' +
                                 '<div class="note-meta-top">' +
                                     '<div class="note-badges">' +
-                                        '<span class="note-category-badge" data-cat="' + escapeHtml(note.category) + '">' + escapeHtml(note.category) + '</span>' +
+                                        '<span class="note-category-badge">' + (ICONS[note.category] || '') + '<span>' + escapeHtml(note.category) + '</span></span>' +
                                         pinBadgeHtml +
                                     '</div>' +
                                     '<span class="note-timestamp">' + escapeHtml(formatTimestamp(note.createdAt)) + '</span>' +
@@ -1607,11 +1911,17 @@
                             '</div>' +
                             '<div class="note-actions">' +
                                 '<button type="button" class="icon-action-btn magnetic-target ' + (note.pinned ? 'is-pinned-active' : '') + '" data-action="pin" title="Pin or unpin">' +
-                                    (note.pinned ? 'Unpin' : 'Pin') +
+                                    ICONS.pin + '<span>' + (note.pinned ? 'Unpin' : 'Pin') + '</span>' +
                                 '</button>' +
-                                '<button type="button" class="icon-action-btn magnetic-target" data-action="copy" title="Copy note">Copy</button>' +
-                                '<button type="button" class="icon-action-btn magnetic-target" data-action="edit" title="Edit note">Edit</button>' +
-                                '<button type="button" class="icon-action-btn delete-btn magnetic-target" data-action="delete" title="Delete note">Delete</button>' +
+                                '<button type="button" class="icon-action-btn magnetic-target" data-action="copy" title="Copy note">' +
+                                    ICONS.copy + '<span>Copy</span>' +
+                                '</button>' +
+                                '<button type="button" class="icon-action-btn magnetic-target" data-action="edit" title="Edit note">' +
+                                    ICONS.edit + '<span>Edit</span>' +
+                                '</button>' +
+                                '<button type="button" class="icon-action-btn delete-btn magnetic-target" data-action="delete" title="Delete note">' +
+                                    ICONS.trash + '<span>Delete</span>' +
+                                '</button>' +
                             '</div>' +
                         '</div>';
 
@@ -1620,18 +1930,18 @@
                 });
             }
 
-            function escapeHtml(str) {
-                return String(str)
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;')
-                    .replace(/'/g, '&#39;');
+            /* =========================================================
+               5. CRUD Operations & Edit Modal
+               ========================================================= */
+            function updatePinButtonUI(btnId, labelId, isPinned) {
+                var btn = document.getElementById(btnId);
+                var label = document.getElementById(labelId);
+                if (!btn || !label) return;
+                btn.classList.toggle('is-pinned', isPinned);
+                btn.setAttribute('aria-pressed', isPinned ? 'true' : 'false');
+                label.textContent = isPinned ? 'Pinned' : 'Pin';
             }
 
-            /* =========================================================
-               4. CRUD Operations & Modal Editing
-               ========================================================= */
             function addNoteFromComposer() {
                 var titleInput = document.getElementById('composer-title');
                 var bodyInput = document.getElementById('composer-body');
@@ -1656,23 +1966,13 @@
                 state.notes.unshift(newNote);
                 saveNotes();
 
-                // Reset composer
                 titleInput.value = '';
                 bodyInput.value = '';
                 state.composerPinned = false;
-                updateComposerPinUI();
+                updatePinButtonUI('composer-pin-btn', 'composer-pin-label', false);
 
                 renderNotes();
                 showToast('Note saved');
-            }
-
-            function updateComposerPinUI() {
-                var btn = document.getElementById('composer-pin-btn');
-                var label = document.getElementById('composer-pin-label');
-                if (!btn || !label) return;
-                btn.classList.toggle('is-pinned', state.composerPinned);
-                btn.setAttribute('aria-pressed', state.composerPinned ? 'true' : 'false');
-                label.textContent = state.composerPinned ? 'Pinned' : 'Pin';
             }
 
             function openEditModal(id) {
@@ -1681,25 +1981,21 @@
 
                 state.editingId = id;
                 state.editCategory = note.category;
+                state.editPinned = !!note.pinned;
 
                 document.getElementById('edit-title').value = note.title;
                 document.getElementById('edit-body').value = note.body;
+                renderCategoryButtons('edit-categories', state.editCategory);
+                updatePinButtonUI('edit-pin-btn', 'edit-pin-label', state.editPinned);
 
-                var catBtns = document.querySelectorAll('#edit-categories .cat-pill');
-                catBtns.forEach(function (btn) {
-                    btn.classList.toggle('is-selected', btn.getAttribute('data-category') === note.category);
-                });
-
-                var modal = document.getElementById('edit-modal');
-                modal.classList.add('is-open');
+                document.getElementById('edit-modal').classList.add('is-open');
                 setTimeout(function () {
                     document.getElementById('edit-title').focus();
                 }, 100);
             }
 
             function closeEditModal() {
-                var modal = document.getElementById('edit-modal');
-                modal.classList.remove('is-open');
+                document.getElementById('edit-modal').classList.remove('is-open');
                 state.editingId = null;
             }
 
@@ -1718,6 +2014,7 @@
                 note.title = newTitle || 'Untitled Note';
                 note.body = newBody;
                 note.category = state.editCategory;
+                note.pinned = state.editPinned;
                 saveNotes();
                 closeEditModal();
                 renderNotes();
@@ -1725,23 +2022,23 @@
             }
 
             function initAppEvents() {
+                renderCategoryButtons('composer-categories', state.composerCategory);
+
                 // Composer category selection
                 document.getElementById('composer-categories').addEventListener('click', function (e) {
                     var btn = e.target.closest('.cat-pill');
                     if (!btn) return;
                     state.composerCategory = btn.getAttribute('data-category');
-                    this.querySelectorAll('.cat-pill').forEach(function (el) {
-                        el.classList.toggle('is-selected', el === btn);
-                    });
+                    renderCategoryButtons('composer-categories', state.composerCategory);
                 });
 
                 // Composer pin toggle
                 document.getElementById('composer-pin-btn').addEventListener('click', function () {
                     state.composerPinned = !state.composerPinned;
-                    updateComposerPinUI();
+                    updatePinButtonUI('composer-pin-btn', 'composer-pin-label', state.composerPinned);
                 });
 
-                // Add note button & Ctrl/Cmd+Enter shortcut
+                // Add note & Ctrl/Cmd+Enter shortcut
                 document.getElementById('add-note-btn').addEventListener('click', addNoteFromComposer);
                 document.getElementById('composer-body').addEventListener('keydown', function (e) {
                     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
@@ -1758,10 +2055,20 @@
                     }, 220);
                 });
 
-                // Live search
-                document.getElementById('search-input').addEventListener('input', function (e) {
+                // Live search & clear button
+                var searchInput = document.getElementById('search-input');
+                var clearBtn = document.getElementById('search-clear-btn');
+                searchInput.addEventListener('input', function (e) {
                     state.search = e.target.value;
+                    clearBtn.classList.toggle('is-visible', state.search.length > 0);
                     renderNotes();
+                });
+                clearBtn.addEventListener('click', function () {
+                    searchInput.value = '';
+                    state.search = '';
+                    clearBtn.classList.remove('is-visible');
+                    renderNotes();
+                    searchInput.focus();
                 });
 
                 // Filter pills
@@ -1769,9 +2076,6 @@
                     var btn = e.target.closest('.filter-pill');
                     if (!btn) return;
                     state.filter = btn.getAttribute('data-filter');
-                    this.querySelectorAll('.filter-pill').forEach(function (el) {
-                        el.classList.toggle('is-active', el === btn);
-                    });
                     renderNotes();
                 });
 
@@ -1781,7 +2085,7 @@
                     renderNotes();
                 });
 
-                // Delegated card actions (Pin, Copy, Edit, Delete)
+                // Delegated card actions
                 document.getElementById('notes-grid').addEventListener('click', function (e) {
                     var actionBtn = e.target.closest('[data-action]');
                     if (!actionBtn) return;
@@ -1812,16 +2116,17 @@
                     }
                 });
 
-                // Modal category selection & buttons
+                // Modal category, pin & buttons
                 document.getElementById('edit-categories').addEventListener('click', function (e) {
                     var btn = e.target.closest('.cat-pill');
                     if (!btn) return;
                     state.editCategory = btn.getAttribute('data-category');
-                    this.querySelectorAll('.cat-pill').forEach(function (el) {
-                        el.classList.toggle('is-selected', el === btn);
-                    });
+                    renderCategoryButtons('edit-categories', state.editCategory);
                 });
-
+                document.getElementById('edit-pin-btn').addEventListener('click', function () {
+                    state.editPinned = !state.editPinned;
+                    updatePinButtonUI('edit-pin-btn', 'edit-pin-label', state.editPinned);
+                });
                 document.getElementById('modal-close-btn').addEventListener('click', closeEditModal);
                 document.getElementById('modal-cancel-btn').addEventListener('click', closeEditModal);
                 document.getElementById('modal-save-btn').addEventListener('click', saveEditModal);
@@ -1834,7 +2139,7 @@
             }
 
             /* =========================================================
-               5. Intro Preloader Curtain & Staggered Reveal
+               6. Intro Preloader Curtain & Staggered Reveal
                ========================================================= */
             function runPreloader() {
                 var curtain = document.getElementById('intro-curtain');
@@ -1858,7 +2163,7 @@
 
                 var progress = 0;
                 var timer = setInterval(function () {
-                    progress += Math.floor(Math.random() * 18) + 14;
+                    progress += Math.floor(Math.random() * 18) + 15;
                     if (progress >= 100) {
                         progress = 100;
                         clearInterval(timer);
@@ -1872,11 +2177,12 @@
                         if (countEl) countEl.textContent = progress + '%';
                         if (fillEl) fillEl.style.width = progress + '%';
                     }
-                }, 55);
+                }, 52);
             }
 
             /* =========================================================
-               6. Full-Screen WebGL Sunlit Citrus Liquid Fluid Shader
+               7. Full-Screen WebGL Liquid Green Fluid Shader
+                  (Mint Mist, Frosted Sage, Jade-Mint, Emerald & Pearl)
                ========================================================= */
             function initFluidBackground() {
                 var canvas = document.getElementById('ripple-canvas');
@@ -1926,9 +2232,9 @@
                     '}',
                     '',
                     'float liquidField(vec2 p, float t) {',
-                    '  float n1 = noise(p * 1.6 + vec2(t * 0.12, -t * 0.08));',
-                    '  float n2 = noise(p * 2.8 - vec2(t * 0.09, t * 0.14) + n1 * 1.35);',
-                    '  float wave = sin(p.x * 2.1 + n2 * 3.8 + t * 0.36) * cos(p.y * 1.9 - n1 * 3.2 - t * 0.28);',
+                    '  float n1 = noise(p * 1.5 + vec2(t * 0.11, -t * 0.07));',
+                    '  float n2 = noise(p * 2.6 - vec2(t * 0.08, t * 0.12) + n1 * 1.35);',
+                    '  float wave = sin(p.x * 2.0 + n2 * 3.6 + t * 0.32) * cos(p.y * 1.8 - n1 * 3.0 - t * 0.25);',
                     '  return wave * 0.5 + 0.5;',
                     '}',
                     '',
@@ -1941,32 +2247,34 @@
                     '  vec2 m = (u_mouse - 0.5) * vec2(aspect, 1.0);',
                     '  vec2 diff = p - m;',
                     '  float dist = length(diff);',
-                    '  float rippleWave = sin(dist * 22.0 - u_time * 4.2) * exp(-dist * 3.8) * (0.022 + u_ripple * 0.036);',
+                    '  float rippleWave = sin(dist * 21.0 - u_time * 4.0) * exp(-dist * 3.6) * (0.020 + u_ripple * 0.034);',
                     '  vec2 dir = dist > 0.001 ? diff / dist : vec2(0.0);',
                     '  vec2 warped = p + dir * rippleWave;',
                     '',
-                    '  float ca = 0.011 + u_ripple * 0.015;',
+                    '  float ca = 0.010 + u_ripple * 0.014;',
                     '  float rField = liquidField(warped + vec2(ca, 0.0), u_time);',
                     '  float gField = liquidField(warped, u_time);',
                     '  float bField = liquidField(warped - vec2(ca, 0.005), u_time);',
                     '',
-                    '  vec3 creamBase   = vec3(1.000, 0.984, 0.949);',
-                    '  vec3 lemonGold   = vec3(1.000, 0.902, 0.502);',
-                    '  vec3 tangerine   = vec3(1.000, 0.670, 0.340);',
-                    '  vec3 coralPeach  = vec3(1.000, 0.720, 0.620);',
-                    '  vec3 freshLime   = vec3(0.820, 0.960, 0.600);',
+                    '  // Serene Gradient Green Liquid Glass Palette',
+                    '  vec3 mintMist    = vec3(0.933, 0.984, 0.953);', // #EEFBF3
+                    '  vec3 frostedSage = vec3(0.800, 0.961, 0.867);', // #CCF5DD
+                    '  vec3 jadeMint    = vec3(0.431, 0.906, 0.718);', // #6EE7B7
+                    '  vec3 freshEmerald= vec3(0.063, 0.725, 0.506);', // #10B981
+                    '  vec3 pearlTeal   = vec3(0.760, 0.965, 0.945);', // Iridescent pearl-teal
                     '',
-                    '  float ribbonR = smoothstep(0.45, 0.95, rField);',
-                    '  float ribbonB = smoothstep(0.50, 0.96, bField);',
+                    '  float ribbonR = smoothstep(0.46, 0.95, rField);',
+                    '  float ribbonB = smoothstep(0.48, 0.96, bField);',
                     '',
-                    '  vec3 col = creamBase;',
-                    '  col = mix(col, lemonGold, gField * 0.42);',
-                    '  col = mix(col, tangerine, ribbonR * 0.44);',
-                    '  col = mix(col, coralPeach, smoothstep(0.55, 0.92, rField * gField) * 0.38);',
-                    '  col = mix(col, freshLime, ribbonB * 0.34);',
+                    '  vec3 col = mintMist;',
+                    '  col = mix(col, frostedSage, gField * 0.56);',
+                    '  col = mix(col, jadeMint, ribbonR * 0.42);',
+                    '  col = mix(col, freshEmerald, smoothstep(0.62, 0.96, rField * gField) * 0.28);',
+                    '  col = mix(col, pearlTeal, ribbonB * 0.36);',
                     '',
+                    '  // Luminous pearl-mint caustic glow following cursor',
                     '  float mouseGlow = exp(-dist * 3.4) * (0.28 + u_ripple * 0.24);',
-                    '  col = mix(col, vec3(1.0, 0.995, 0.97), mouseGlow * 0.72);',
+                    '  col = mix(col, vec3(0.98, 1.0, 0.99), mouseGlow * 0.74);',
                     '',
                     '  gl_FragColor = vec4(col, 1.0);',
                     '}'
@@ -2064,7 +2372,7 @@
 
                 function draw2D(now) {
                     var t = prefersReducedMotion ? 0 : now * 0.0004;
-                    ctx.fillStyle = '#FFFBF2';
+                    ctx.fillStyle = '#EEFBF3';
                     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
                     var g1 = ctx.createRadialGradient(
@@ -2075,9 +2383,9 @@
                         canvas.height * 0.30,
                         canvas.width * 0.55
                     );
-                    g1.addColorStop(0, 'rgba(255, 168, 52, 0.36)');
-                    g1.addColorStop(0.5, 'rgba(255, 224, 102, 0.22)');
-                    g1.addColorStop(1, 'rgba(255, 251, 242, 0)');
+                    g1.addColorStop(0, 'rgba(110, 231, 183, 0.38)');
+                    g1.addColorStop(0.5, 'rgba(204, 245, 221, 0.28)');
+                    g1.addColorStop(1, 'rgba(238, 251, 243, 0)');
                     ctx.fillStyle = g1;
                     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -2089,9 +2397,9 @@
                         canvas.height * 0.68,
                         canvas.width * 0.48
                     );
-                    g2.addColorStop(0, 'rgba(163, 230, 53, 0.26)');
-                    g2.addColorStop(0.5, 'rgba(255, 180, 140, 0.18)');
-                    g2.addColorStop(1, 'rgba(255, 251, 242, 0)');
+                    g2.addColorStop(0, 'rgba(16, 185, 129, 0.24)');
+                    g2.addColorStop(0.5, 'rgba(194, 246, 241, 0.22)');
+                    g2.addColorStop(1, 'rgba(238, 251, 243, 0)');
                     ctx.fillStyle = g2;
                     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -2101,18 +2409,17 @@
             }
 
             /* =========================================================
-               7. Floating Refractive Liquid Glass Droplets & Sparkle Motes
+               8. Floating Luminous Mint Motes & 3D Sculpture Parallax
                ========================================================= */
-            function initOrbLayer() {
-                var canvas = document.getElementById('orb-layer');
-                if (!canvas) return;
-                var ctx = canvas.getContext('2d');
-                if (!ctx) return;
+            function initMotesAndParallax() {
+                var canvas = document.getElementById('mote-canvas');
+                var ctx = canvas ? canvas.getContext('2d') : null;
+                var sculptures = document.querySelectorAll('.glass-sculpture');
+                var width = window.innerWidth;
+                var height = window.innerHeight;
 
-                var width = 0;
-                var height = 0;
-
-                function resizeOrbs() {
+                function resizeMotes() {
+                    if (!canvas || !ctx) return;
                     var dpr = Math.min(window.devicePixelRatio || 1, 2);
                     width = window.innerWidth;
                     height = window.innerHeight;
@@ -2121,112 +2428,62 @@
                     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
                 }
 
-                resizeOrbs();
-                window.addEventListener('resize', resizeOrbs);
+                resizeMotes();
+                window.addEventListener('resize', resizeMotes);
 
-                var orbCount = width < 768 ? 10 : 18;
-                var moteCount = width < 768 ? 22 : 42;
-                var orbs = [];
+                var moteCount = width < 768 ? 20 : 38;
                 var motes = [];
-
-                for (var i = 0; i < orbCount; i++) {
-                    orbs.push({
-                        x: Math.random() * width,
-                        y: Math.random() * height,
-                        r: 14 + Math.random() * 34,
-                        depth: 0.3 + Math.random() * 0.85,
-                        vy: -0.14 - Math.random() * 0.24,
-                        phase: Math.random() * Math.PI * 2,
-                        tint: i % 3 === 0 ? 'rgba(255, 168, 52, 0.22)' : (i % 3 === 1 ? 'rgba(163, 230, 53, 0.20)' : 'rgba(255, 130, 92, 0.18)')
-                    });
-                }
-
-                for (var j = 0; j < moteCount; j++) {
+                for (var i = 0; i < moteCount; i++) {
                     motes.push({
                         x: Math.random() * width,
                         y: Math.random() * height,
-                        r: 1.0 + Math.random() * 2.2,
-                        vy: -0.16 - Math.random() * 0.34,
-                        alpha: 0.22 + Math.random() * 0.42,
+                        r: 1.2 + Math.random() * 2.6,
+                        vy: -0.14 - Math.random() * 0.28,
+                        alpha: 0.25 + Math.random() * 0.45,
                         twinkle: Math.random() * Math.PI * 2
                     });
                 }
 
-                function drawOrbs() {
-                    ctx.clearRect(0, 0, width, height);
-                    var parallaxX = (pointer.smoothX - 0.5) * 42;
-                    var parallaxY = (pointer.smoothY - 0.5) * 42;
-
-                    for (var m = 0; m < motes.length; m++) {
-                        var mote = motes[m];
-                        if (!prefersReducedMotion) {
-                            mote.y += mote.vy;
-                            mote.twinkle += 0.024;
-                            if (mote.y < -10) {
-                                mote.y = height + 10;
-                                mote.x = Math.random() * width;
+                function tick() {
+                    if (ctx) {
+                        ctx.clearRect(0, 0, width, height);
+                        for (var m = 0; m < motes.length; m++) {
+                            var mote = motes[m];
+                            if (!prefersReducedMotion) {
+                                mote.y += mote.vy;
+                                mote.twinkle += 0.022;
+                                if (mote.y < -10) {
+                                    mote.y = height + 10;
+                                    mote.x = Math.random() * width;
+                                }
                             }
+                            var a = mote.alpha * (0.65 + 0.35 * Math.sin(mote.twinkle));
+                            ctx.beginPath();
+                            ctx.arc(mote.x, mote.y, mote.r, 0, Math.PI * 2);
+                            ctx.fillStyle = 'rgba(255, 255, 255, ' + a.toFixed(3) + ')';
+                            ctx.fill();
                         }
-                        var a = mote.alpha * (0.65 + 0.35 * Math.sin(mote.twinkle));
-                        ctx.beginPath();
-                        ctx.arc(mote.x, mote.y, mote.r, 0, Math.PI * 2);
-                        ctx.fillStyle = 'rgba(255, 255, 255, ' + a.toFixed(3) + ')';
-                        ctx.fill();
                     }
 
-                    for (var k = 0; k < orbs.length; k++) {
-                        var orb = orbs[k];
-                        if (!prefersReducedMotion) {
-                            orb.y += orb.vy;
-                            orb.phase += 0.014;
-                            if (orb.y < -100) {
-                                orb.y = height + 100;
-                                orb.x = Math.random() * width;
-                            }
-                        }
-
-                        var drawX = orb.x + Math.sin(orb.phase) * 10 - parallaxX * orb.depth;
-                        var drawY = ((orb.y - scrollY * 0.14 * orb.depth) % (height + 200) + (height + 200)) % (height + 200) - 100;
-                        drawY -= parallaxY * orb.depth;
-
-                        var grad = ctx.createRadialGradient(
-                            drawX - orb.r * 0.32,
-                            drawY - orb.r * 0.32,
-                            orb.r * 0.08,
-                            drawX,
-                            drawY,
-                            orb.r
-                        );
-                        grad.addColorStop(0, 'rgba(255, 255, 255, 0.78)');
-                        grad.addColorStop(0.45, 'rgba(255, 255, 255, 0.22)');
-                        grad.addColorStop(0.82, orb.tint);
-                        grad.addColorStop(1, 'rgba(255, 255, 255, 0.55)');
-
-                        ctx.beginPath();
-                        ctx.arc(drawX, drawY, orb.r, 0, Math.PI * 2);
-                        ctx.fillStyle = grad;
-                        ctx.fill();
-
-                        ctx.lineWidth = 1.1;
-                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-                        ctx.stroke();
-
-                        ctx.beginPath();
-                        ctx.arc(drawX, drawY, orb.r * 0.76, Math.PI * 1.12, Math.PI * 1.48);
-                        ctx.lineWidth = Math.max(1.4, orb.r * 0.08);
-                        ctx.lineCap = 'round';
-                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-                        ctx.stroke();
+                    // Smooth mouse + scroll depth parallax for 3D glass note sculptures
+                    if (!prefersReducedMotion) {
+                        var px = (pointer.smoothX - 0.5) * 44;
+                        var py = (pointer.smoothY - 0.5) * 44;
+                        sculptures.forEach(function (el) {
+                            var depth = parseFloat(el.getAttribute('data-depth')) || 0.5;
+                            var tx = -px * depth;
+                            var ty = -py * depth - scrollY * 0.08 * depth;
+                            el.style.transform = 'translate3d(' + tx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px, 0)';
+                        });
+                        requestAnimationFrame(tick);
                     }
-
-                    if (!prefersReducedMotion) requestAnimationFrame(drawOrbs);
                 }
 
-                requestAnimationFrame(drawOrbs);
+                requestAnimationFrame(tick);
             }
 
             /* =========================================================
-               8. Custom Lens Cursor, Magnetic Pull & 3D Tilt Sheen
+               9. Custom Lens Cursor, Magnetic Pull & 3D Tilt Sheen
                ========================================================= */
             function bindCardEffects(card) {
                 var sheen = card.querySelector('.specular-sheen');
@@ -2238,7 +2495,7 @@
                     var y = e.clientY - rect.top;
 
                     if (sheen) {
-                        sheen.style.background = 'radial-gradient(340px circle at ' + x + 'px ' + y + 'px, rgba(255, 255, 255, 0.85), rgba(255, 198, 70, 0.14) 42%, rgba(255, 255, 255, 0) 74%)';
+                        sheen.style.background = 'radial-gradient(340px circle at ' + x + 'px ' + y + 'px, rgba(255, 255, 255, 0.85), rgba(110, 231, 183, 0.18) 42%, rgba(255, 255, 255, 0) 74%)';
                     }
 
                     if (isCrystal && !prefersReducedMotion && isFinePointer) {
@@ -2294,7 +2551,6 @@
                     }
                     requestAnimationFrame(updateCursorRing);
 
-                    // Delegated magnetic pull & cursor expansion for static and dynamic buttons
                     var activeMagEl = null;
                     document.addEventListener('mouseover', function (e) {
                         var target = e.target.closest('.magnetic-target');
@@ -2320,7 +2576,6 @@
                     });
                 }
 
-                // Bind specular sheen to static glass panels (composer)
                 document.querySelectorAll('.glass-panel').forEach(bindCardEffects);
             }
 
@@ -2333,7 +2588,7 @@
                 renderNotes();
                 runPreloader();
                 initFluidBackground();
-                initOrbLayer();
+                initMotesAndParallax();
                 initInteractions();
             });
         })();
