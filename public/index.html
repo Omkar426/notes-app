@@ -1,98 +1,2342 @@
-<!-- index.html -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Notes App</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes App — Sunlit Citrus Liquid Glass</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           Base Reset & Sunlit Citrus Liquid Glass Atmosphere
+           ========================================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: #FFFBF2;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #FFFBF2;
+            color: #1F1914;
+            line-height: 1.65;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input, textarea, select {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        ::selection {
+            background-color: rgba(255, 138, 0, 0.25);
+            color: #14100C;
+        }
+
+        /* =========================================================
+           Fixed Background Canvases (Citrus WebGL Fluid + Glass Orbs)
+           ========================================================= */
+        .ripple-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            display: block;
+        }
+
+        .orb-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+            display: block;
+        }
+
+        .vignette-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 2;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 246, 230, 0.44) 100%);
+        }
+
+        /* =========================================================
+           Reusable iOS Liquid Glass Surface Utility
+           ========================================================= */
+        .liquid-glass {
+            position: relative;
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.64) 0%,
+                rgba(255, 255, 255, 0.36) 48%,
+                rgba(255, 250, 240, 0.48) 100%
+            );
+            backdrop-filter: blur(26px) saturate(190%) brightness(1.04);
+            -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.04);
+            border: 1px solid rgba(255, 255, 255, 0.78);
+            box-shadow:
+                0 16px 40px rgba(176, 98, 22, 0.10),
+                0 2px 10px rgba(176, 98, 22, 0.05),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+                inset 0 -1.5px 3px rgba(255, 166, 60, 0.14),
+                inset 1.5px 0 2px rgba(255, 255, 255, 0.55);
+            overflow: hidden;
+        }
+
+        /* Glossy top-edge liquid reflection band */
+        .liquid-glass::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 8%;
+            right: 8%;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.98) 50%, rgba(255,255,255,0));
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* =========================================================
+           Intro Preloader Curtain
+           ========================================================= */
+        .intro-curtain {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at 30% 30%, #FFF7D6 0%, #FFE4C4 48%, #FFFBF2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+        }
+
+        .intro-curtain.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .preloader-pill {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            padding: 32px 46px;
+            border-radius: 36px;
+        }
+
+        .preloader-star {
+            width: 42px;
+            height: 42px;
+            color: #F06A00;
+            filter: drop-shadow(0 0 14px rgba(255, 138, 0, 0.45));
+            animation: starPulse 2s ease-in-out infinite;
+        }
+
+        .preloader-count {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 30px;
+            font-weight: 500;
+            font-style: italic;
+            letter-spacing: 0.14em;
+            color: #1F1914;
+        }
+
+        .preloader-line {
+            width: 150px;
+            height: 3px;
+            background-color: rgba(31, 25, 20, 0.10);
+            overflow: hidden;
+            border-radius: 999px;
+        }
+
+        .preloader-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #F59E0B, #F97316, #84CC16);
+            transition: width 0.1s linear;
+        }
+
+        @keyframes starPulse {
+            0%, 100% { transform: scale(0.92) rotate(0deg); opacity: 0.8; }
+            50% { transform: scale(1.12) rotate(18deg); opacity: 1; }
+        }
+
+        /* =========================================================
+           Custom Liquid Lens Cursor (Desktop Fine Pointer Only)
+           ========================================================= */
+        .cursor-ring {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08));
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow:
+                0 6px 18px rgba(240, 106, 0, 0.18),
+                inset 0 1px 2px rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(4px) saturate(160%);
+            -webkit-backdrop-filter: blur(4px) saturate(160%);
+            pointer-events: none;
+            z-index: 9000;
+            transform: translate(-50%, -50%);
+            transition: width 0.25s ease, height 0.25s ease, border-color 0.25s ease, background 0.25s ease, opacity 0.3s ease;
+            opacity: 0;
+        }
+
+        .cursor-dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #E65C00;
+            box-shadow: 0 0 10px rgba(255, 138, 0, 0.65);
+            pointer-events: none;
+            z-index: 9001;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .cursor-ring.is-active {
+            width: 54px;
+            height: 54px;
+            border-color: rgba(255, 255, 255, 1);
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.65), rgba(255, 179, 71, 0.16));
+        }
+
+        @media (hover: none), (pointer: coarse) {
+            .cursor-ring, .cursor-dot { display: none; }
+        }
+
+        /* =========================================================
+           Main Content Layer & Layout Wrapper
+           ========================================================= */
+        .page-content {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-wrap {
+            width: 100%;
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* =========================================================
+           Floating iOS Liquid Glass Navigation Pill Bar
+           ========================================================= */
+        .site-header {
+            position: fixed;
+            top: 16px;
+            left: 0;
+            width: 100%;
+            z-index: 500;
+            padding: 0 18px;
+            pointer-events: none;
+            transition: top 0.35s ease;
+        }
+
+        .site-header.is-scrolled {
+            top: 10px;
+        }
+
+        .header-bar {
+            pointer-events: auto;
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 10px 20px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            transition: box-shadow 0.35s ease, background 0.35s ease;
+        }
+
+        .site-header.is-scrolled .header-bar {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.52) 100%);
+            box-shadow:
+                0 18px 42px rgba(176, 98, 22, 0.14),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.98);
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 25px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: #1A1410;
+            flex-shrink: 0;
+        }
+
+        .brand-mark em {
+            font-style: italic;
+            font-weight: 400;
+            color: #D95300;
+        }
+
+        .brand-star {
+            width: 17px;
+            height: 17px;
+            color: #F06A00;
+            filter: drop-shadow(0 0 6px rgba(240, 106, 0, 0.45));
+        }
+
+        .nav-search-wrap {
+            flex: 1;
+            min-width: 180px;
+            max-width: 380px;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-search-icon {
+            position: absolute;
+            left: 14px;
+            width: 15px;
+            height: 15px;
+            color: rgba(31, 25, 20, 0.52);
+            pointer-events: none;
+        }
+
+        .nav-search-input {
+            width: 100%;
+            padding: 9px 16px 9px 38px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            color: #1F1914;
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            box-shadow: inset 0 1px 3px rgba(176, 98, 22, 0.06);
+            outline: none;
+            transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .nav-search-input::placeholder {
+            color: rgba(31, 25, 20, 0.48);
+        }
+
+        .nav-search-input:focus {
+            background: rgba(255, 255, 255, 0.92);
+            border-color: rgba(234, 88, 12, 0.45);
+            box-shadow: 0 0 0 3px rgba(255, 138, 0, 0.14);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .notes-count-badge {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            color: #9A3412;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            padding: 6px 13px;
+            border-radius: 999px;
+            box-shadow: 0 3px 10px rgba(176, 98, 22, 0.07);
+        }
+
+        .btn-prism {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 22px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #FFFFFF;
+            background: linear-gradient(135deg, #FF7A18 0%, #EA580C 52%, #D97706 100%);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            box-shadow:
+                0 10px 26px rgba(234, 88, 12, 0.28),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.65);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+        }
+
+        .btn-prism:hover {
+            box-shadow:
+                0 14px 34px rgba(234, 88, 12, 0.42),
+                inset 0 1.5px 2px rgba(255, 255, 255, 0.85);
+        }
+
+        .btn-glass {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: #1F1914;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        .btn-glass:hover {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(255, 248, 232, 0.78));
+            box-shadow: 0 10px 24px rgba(176, 98, 22, 0.14);
+        }
+
+        /* =========================================================
+           Hero / Editorial Header & Note Composer
+           ========================================================= */
+        main {
+            flex: 1;
+            padding-top: 112px;
+            padding-bottom: 64px;
+        }
+
+        .hero-header {
+            text-align: center;
+            max-width: 760px;
+            margin: 0 auto 32px;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: #C2410C;
+            padding: 7px 16px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+        }
+
+        .hero-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: clamp(42px, 6.2vw, 72px);
+            font-weight: 500;
+            line-height: 1.05;
+            letter-spacing: -0.015em;
+            color: #1A1410;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 20px rgba(255, 255, 255, 0.65);
+        }
+
+        .hero-title em {
+            font-style: italic;
+            font-weight: 400;
+            color: #D95300;
+        }
+
+        .hero-subtitle {
+            font-size: 15px;
+            color: rgba(31, 25, 20, 0.72);
+        }
+
+        .reveal-word {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(22px);
+            filter: blur(8px);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                        filter 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal-word.is-shown {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+        }
+
+        /* =========================================================
+           Specular Sheen & Liquid Glass Panels
+           ========================================================= */
+        .glass-panel {
+            border-radius: 28px;
+            padding: 26px 28px;
+            transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .specular-sheen {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            border-radius: inherit;
+            z-index: 1;
+        }
+
+        .glass-panel:hover .specular-sheen,
+        .note-crystal:hover .specular-sheen {
+            opacity: 1;
+        }
+
+        /* Note Composer Card */
+        .composer-card {
+            max-width: 820px;
+            margin: 0 auto 36px;
+        }
+
+        .composer-card > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .composer-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .composer-title-input {
+            width: 100%;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 28px;
+            font-weight: 600;
+            color: #1A1410;
+            background: transparent;
+            border: none;
+            outline: none;
+            padding: 4px 0;
+        }
+
+        .composer-title-input::placeholder {
+            color: rgba(31, 25, 20, 0.38);
+            font-style: italic;
+            font-weight: 400;
+        }
+
+        .pin-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(31, 25, 20, 0.65);
+            background: rgba(255, 255, 255, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            flex-shrink: 0;
+            transition: all 0.25s ease;
+        }
+
+        .pin-toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.88);
+            color: #C2410C;
+        }
+
+        .pin-toggle-btn.is-pinned {
+            background: linear-gradient(135deg, rgba(255, 237, 213, 0.95), rgba(254, 215, 170, 0.85));
+            color: #C2410C;
+            border-color: rgba(249, 115, 22, 0.45);
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.14);
+        }
+
+        .composer-textarea {
+            width: 100%;
+            min-height: 92px;
+            resize: vertical;
+            font-size: 15px;
+            line-height: 1.7;
+            color: #2E241C;
+            background: rgba(255, 255, 255, 0.42);
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            border-radius: 18px;
+            padding: 14px 16px;
+            outline: none;
+            margin-bottom: 16px;
+            transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .composer-textarea::placeholder {
+            color: rgba(31, 25, 20, 0.45);
+        }
+
+        .composer-textarea:focus {
+            background: rgba(255, 255, 255, 0.78);
+            border-color: rgba(234, 88, 12, 0.4);
+            box-shadow: 0 0 0 3px rgba(255, 138, 0, 0.12);
+        }
+
+        .composer-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .category-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .cat-pill {
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #2E241C;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.42));
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            padding: 6px 14px;
+            border-radius: 999px;
+            transition: all 0.22s ease;
+        }
+
+        .cat-pill:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 255, 255, 0.94);
+            color: #C2410C;
+        }
+
+        .cat-pill.is-selected {
+            background: linear-gradient(135deg, #FF7A18, #EA580C);
+            color: #FFFFFF;
+            border-color: rgba(255, 255, 255, 0.55);
+            box-shadow: 0 6px 16px rgba(234, 88, 12, 0.24);
+        }
+
+        .composer-submit-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .shortcut-hint {
+            font-size: 11.5px;
+            color: rgba(31, 25, 20, 0.52);
+            letter-spacing: 0.03em;
+        }
+
+        /* =========================================================
+           Filter & Sort Bar
+           ========================================================= */
+        .controls-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+            padding: 12px 18px;
+            border-radius: 24px;
+        }
+
+        .controls-bar > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .filter-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-pill {
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(31, 25, 20, 0.78);
+            background: rgba(255, 255, 255, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            padding: 7px 15px;
+            border-radius: 999px;
+            transition: all 0.22s ease;
+        }
+
+        .filter-pill:hover {
+            background: rgba(255, 255, 255, 0.9);
+            color: #C2410C;
+        }
+
+        .filter-pill.is-active {
+            background: linear-gradient(135deg, rgba(255, 237, 213, 0.95), rgba(255, 255, 255, 0.95));
+            color: #C2410C;
+            font-weight: 600;
+            border-color: rgba(249, 115, 22, 0.45);
+            box-shadow: 0 5px 14px rgba(234, 88, 12, 0.12);
+        }
+
+        .sort-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sort-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(31, 25, 20, 0.58);
+        }
+
+        .sort-select {
+            font-size: 13px;
+            font-weight: 500;
+            color: #1F1914;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            border-radius: 999px;
+            padding: 7px 14px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* =========================================================
+           Responsive Notes Grid — 3D Tilt Liquid Glass Crystals
+           ========================================================= */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 24px;
+            perspective: 1200px;
+        }
+
+        .note-crystal {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-radius: 28px;
+            padding: 26px 26px 22px;
+            transform-style: preserve-3d;
+            transition: transform 0.22s ease-out, border-color 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease;
+            animation: cardEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.97);
+                filter: blur(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        .note-crystal.is-leaving {
+            opacity: 0;
+            transform: scale(0.92) translateY(10px);
+            pointer-events: none;
+        }
+
+        .note-crystal > .note-inner {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            justify-content: space-between;
+        }
+
+        .note-crystal:hover {
+            border-color: rgba(255, 255, 255, 0.98);
+            box-shadow:
+                0 24px 52px rgba(176, 98, 22, 0.16),
+                -6px 0 26px rgba(255, 168, 38, 0.16),
+                6px 0 26px rgba(132, 204, 22, 0.14),
+                inset 0 2px 2px rgba(255, 255, 255, 1);
+        }
+
+        .note-meta-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .note-badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .note-category-badge {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #9A3412;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(255, 237, 213, 0.72));
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        .note-category-badge[data-cat="Work"] {
+            color: #B45309;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(254, 243, 199, 0.8));
+        }
+
+        .note-category-badge[data-cat="Ideas"] {
+            color: #4D7C0F;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(236, 252, 203, 0.8));
+        }
+
+        .note-category-badge[data-cat="Study"] {
+            color: #C2410C;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(255, 228, 214, 0.8));
+        }
+
+        .pin-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #EA580C;
+            background: rgba(255, 237, 213, 0.85);
+            border: 1px solid rgba(249, 115, 22, 0.35);
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .note-timestamp {
+            font-size: 11.5px;
+            color: rgba(31, 25, 20, 0.54);
+            white-space: nowrap;
+        }
+
+        .note-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 27px;
+            font-weight: 600;
+            line-height: 1.2;
+            color: #1A1410;
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+
+        .note-body {
+            font-size: 14.5px;
+            color: rgba(31, 25, 20, 0.78);
+            line-height: 1.7;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-bottom: 22px;
+        }
+
+        .note-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(31, 25, 20, 0.08);
+        }
+
+        .icon-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 7px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            color: rgba(31, 25, 20, 0.72);
+            background: rgba(255, 255, 255, 0.62);
+            border: 1px solid rgba(255, 255, 255, 0.86);
+            transition: all 0.22s ease;
+        }
+
+        .icon-action-btn:hover {
+            background: rgba(255, 255, 255, 0.96);
+            color: #EA580C;
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.12);
+        }
+
+        .icon-action-btn.is-pinned-active {
+            color: #EA580C;
+            background: rgba(255, 237, 213, 0.9);
+            border-color: rgba(249, 115, 22, 0.4);
+        }
+
+        .icon-action-btn.delete-btn:hover {
+            color: #DC2626;
+            background: rgba(254, 226, 226, 0.9);
+            border-color: rgba(220, 38, 38, 0.3);
+        }
+
+        /* Empty State */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 24px;
+            border-radius: 28px;
+        }
+
+        .empty-state > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .empty-star {
+            width: 32px;
+            height: 32px;
+            color: #F06A00;
+            margin-bottom: 14px;
+            opacity: 0.75;
+        }
+
+        .empty-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 30px;
+            font-weight: 500;
+            color: #1A1410;
+            margin-bottom: 6px;
+        }
+
+        .empty-desc {
+            font-size: 14.5px;
+            color: rgba(31, 25, 20, 0.65);
+        }
+
+        /* =========================================================
+           Liquid Glass Edit Modal
+           ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(31, 25, 20, 0.28);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-backdrop.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 600px;
+            border-radius: 30px;
+            padding: 28px;
+            transform: translateY(18px) scale(0.97);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 250, 240, 0.76) 100%);
+        }
+
+        .modal-backdrop.is-open .modal-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-card > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .modal-heading {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 28px;
+            font-weight: 600;
+            color: #1A1410;
+        }
+
+        .modal-heading em {
+            font-style: italic;
+            color: #D95300;
+        }
+
+        .modal-close-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            color: #1F1914;
+            font-size: 18px;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .modal-close-btn:hover {
+            background: #FFFFFF;
+            color: #EA580C;
+        }
+
+        .modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        /* =========================================================
+           Liquid Glass Toast Notifications
+           ========================================================= */
+        .toast-stack {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast-item {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #1A1410;
+            animation: toastIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .toast-item.is-out {
+            animation: toastOut 0.3s ease forwards;
+        }
+
+        .toast-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FF7A18, #84CC16);
+            box-shadow: 0 0 8px rgba(234, 88, 12, 0.5);
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateY(0) scale(1); }
+            to { opacity: 0; transform: translateY(8px) scale(0.95); }
+        }
+
+        /* =========================================================
+           Minimal Footer with Water-Reflection Shimmer
+           ========================================================= */
+        .site-footer {
+            padding: 40px 0 36px;
+            text-align: center;
+        }
+
+        .water-horizon {
+            width: 220px;
+            height: 2px;
+            margin: 0 auto 12px;
+            background: linear-gradient(90deg, rgba(249, 115, 22, 0), rgba(249, 115, 22, 0.65), rgba(132, 204, 22, 0.65), rgba(132, 204, 22, 0));
+            box-shadow: 0 0 14px rgba(249, 115, 22, 0.28);
+        }
+
+        .footer-reflection {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 22px;
+            font-style: italic;
+            color: rgba(31, 25, 20, 0.24);
+            transform: scaleY(-0.78);
+            filter: blur(1.4px);
+            user-select: none;
+            margin-bottom: 14px;
+            animation: waterShimmer 5.5s ease-in-out infinite;
+        }
+
+        @keyframes waterShimmer {
+            0%, 100% { transform: scaleY(-0.78) skewX(0deg); opacity: 0.45; }
+            50% { transform: scaleY(-0.74) skewX(2deg); opacity: 0.65; }
+        }
+
+        .footer-copy {
+            font-size: 13px;
+            color: rgba(31, 25, 20, 0.60);
+            letter-spacing: 0.05em;
+        }
+
+        /* =========================================================
+           Responsive Adjustments & Reduced Motion
+           ========================================================= */
+        @media (max-width: 768px) {
+            .site-header {
+                top: 10px;
+                padding: 0 12px;
+            }
+
+            .header-bar {
+                border-radius: 26px;
+                padding: 12px 14px;
+                gap: 10px;
+            }
+
+            .nav-search-wrap {
+                order: 3;
+                max-width: 100%;
+                flex-basis: 100%;
+            }
+
+            main {
+                padding-top: 158px;
+            }
+
+            .glass-panel,
+            .note-crystal {
+                padding: 20px;
+            }
+
+            .shortcut-hint {
+                display: none;
+            }
+
+            .toast-stack {
+                left: 16px;
+                right: 16px;
+                bottom: 16px;
+                align-items: center;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .preloader-star, .footer-reflection { animation: none; }
+            .reveal-word, .note-crystal {
+                opacity: 1;
+                transform: none;
+                filter: none;
+                transition: none;
+                animation: none;
+            }
+        }
+    </style>
 </head>
-<body class="bg-gradient-to-br from-blue-100 to-white min-h-screen font-sans">
+<body>
 
-  <div class="max-w-2xl mx-auto mt-10 p-6 bg-white shadow-xl rounded-xl">
-    <h1 class="text-3xl font-bold text-blue-700 mb-6 text-center">📒 Notes App</h1>
+    <!-- Full-Screen WebGL Sunlit Citrus Liquid Fluid Refraction Shader -->
+    <canvas id="ripple-canvas" class="ripple-canvas" aria-hidden="true"></canvas>
 
-    <form id="noteForm" class="space-y-4 mb-6">
-      <input type="text" id="title" placeholder="Note Title"
-        class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400" required/>
-      <textarea id="content" placeholder="Note Content"
-        class="w-full p-3 border border-gray-300 rounded-md h-24 focus:outline-none focus:ring-2 focus:ring-blue-400" required></textarea>
-      <button type="submit"
-        class="w-full bg-blue-600 text-white font-semibold py-2 rounded hover:bg-blue-700 transition">Add Note</button>
-    </form>
+    <!-- Floating Refractive Liquid Glass Droplets & Sparkle Motes -->
+    <canvas id="orb-layer" class="orb-layer" aria-hidden="true"></canvas>
 
-    <div id="message" class="text-center text-sm mb-4 font-semibold"></div>
-    <div id="notesList" class="space-y-4"></div>
-  </div>
+    <!-- Soft Luminous Vignette Overlay -->
+    <div class="vignette-overlay" aria-hidden="true"></div>
 
-  <script>
-    async function fetchNotes() {
-      const res = await fetch('/api/notes');
-      const notes = await res.json();
-      const notesList = document.getElementById('notesList');
-      notesList.innerHTML = '';
-      notes.forEach(note => {
-        const div = document.createElement('div');
-        div.className = 'p-4 bg-blue-50 rounded-md shadow border-l-4 border-blue-400';
-        div.innerHTML = `
-          <div class="flex justify-between items-start">
-            <div class="flex-1">
-              <h3 contenteditable="true" onblur="updateNote('${note._id}', this.innerText, 'title')"
-                  class="text-lg font-bold text-blue-700 focus:outline-none">${note.title}</h3>
-              <p contenteditable="true" onblur="updateNote('${note._id}', this.innerText, 'content')"
-                  class="mt-1 text-gray-700 focus:outline-none">${note.content}</p>
+    <!-- Brief Intro Preloader Curtain -->
+    <div id="intro-curtain" class="intro-curtain" aria-hidden="true">
+        <div class="liquid-glass preloader-pill">
+            <svg class="preloader-star" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"></path>
+            </svg>
+            <div id="preloader-count" class="preloader-count">0%</div>
+            <div class="preloader-line">
+                <div id="preloader-fill" class="preloader-fill"></div>
             </div>
-            <button onclick="deleteNote('${note._id}')" class="ml-4 text-red-500 hover:text-red-700">🗑</button>
-          </div>
-        `;
-        notesList.appendChild(div);
-      });
-    }
+        </div>
+    </div>
 
-    async function updateNote(id, value, field) {
-      await fetch(`/api/notes/${id}`, {
-        method: 'PUT',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ [field]: value })
-      });
-      showMessage("✅ Note updated successfully!");
-    }
+    <!-- Custom Liquid Lens Cursor (Desktop Only) -->
+    <div id="cursor-ring" class="cursor-ring" aria-hidden="true"></div>
+    <div id="cursor-dot" class="cursor-dot" aria-hidden="true"></div>
 
-    async function deleteNote(id) {
-      await fetch(`/api/notes/${id}`, { method: 'DELETE' });
-      showMessage("🗑 Note deleted!");
-      fetchNotes();
-    }
+    <!-- Main Application Content -->
+    <div class="page-content">
 
-    document.getElementById('noteForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const title = document.getElementById('title').value.trim();
-      const content = document.getElementById('content').value.trim();
-      if (!title || !content) return showMessage("⚠️ Both fields are required", true);
+        <!-- Floating iOS Liquid Glass Navigation Pill Bar -->
+        <header id="site-header" class="site-header">
+            <div class="header-bar liquid-glass">
+                <a href="#top" class="brand-mark magnetic-target">
+                    <svg class="brand-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 0L14.4 9.6L24 12L14.4 14.4L12 24L9.6 14.4L0 12L9.6 9.6L12 0Z"></path>
+                    </svg>
+                    <span>Notes <em>App</em></span>
+                </a>
 
-      const res = await fetch('/api/notes', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ title, content })
-      });
+                <div class="nav-search-wrap">
+                    <svg class="nav-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input
+                        id="search-input"
+                        type="search"
+                        class="nav-search-input"
+                        placeholder="Search notes, ideas, or tags..."
+                        aria-label="Search notes"
+                    >
+                </div>
 
-      if (res.ok) {
-        document.getElementById('noteForm').reset();
-        showMessage("✅ Note added!");
-        fetchNotes();
-      } else {
-        showMessage("❌ Failed to add note", true);
-      }
-    });
+                <div class="nav-actions">
+                    <span id="notes-count-badge" class="notes-count-badge">0 Notes</span>
+                    <button id="new-note-btn" type="button" class="btn-prism magnetic-target">
+                        <span>+ New Note</span>
+                    </button>
+                </div>
+            </div>
+        </header>
 
-    function showMessage(msg, isError = false) {
-      const el = document.getElementById('message');
-      el.textContent = msg;
-      el.className = isError ? 'text-red-600 text-center mb-4' : 'text-green-600 text-center mb-4';
-      setTimeout(() => el.textContent = '', 3000);
-    }
+        <main id="top">
+            <div class="content-wrap">
 
-    fetchNotes();
-  </script>
+                <!-- Compact Editorial Header -->
+                <section class="hero-header">
+                    <div class="hero-eyebrow liquid-glass">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"></path>
+                        </svg>
+                        <span>Sunlit Citrus Workspace</span>
+                    </div>
+
+                    <h1 class="hero-title">
+                        <span class="reveal-word">Your</span>
+                        <span class="reveal-word"><em>Sunlit</em></span>
+                        <span class="reveal-word">Notes</span>
+                    </h1>
+                    <p class="hero-subtitle">Capture thoughts, organize ideas, and keep everything effortlessly in reach.</p>
+                </section>
+
+                <!-- Liquid Glass Note Composer -->
+                <section class="glass-panel liquid-glass composer-card" aria-label="Create a new note">
+                    <div class="specular-sheen" aria-hidden="true"></div>
+
+                    <div class="composer-top">
+                        <input
+                            id="composer-title"
+                            type="text"
+                            class="composer-title-input"
+                            placeholder="Note title..."
+                            maxlength="120"
+                            aria-label="Note title"
+                        >
+                        <button id="composer-pin-btn" type="button" class="pin-toggle-btn magnetic-target" aria-pressed="false">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 17v5"></path>
+                                <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
+                            </svg>
+                            <span id="composer-pin-label">Pin</span>
+                        </button>
+                    </div>
+
+                    <textarea
+                        id="composer-body"
+                        class="composer-textarea"
+                        placeholder="Write your thoughts here... (Press Ctrl/Cmd + Enter to save)"
+                        aria-label="Note content"
+                    ></textarea>
+
+                    <div class="composer-footer">
+                        <div id="composer-categories" class="category-selector" role="radiogroup" aria-label="Select category">
+                            <button type="button" class="cat-pill is-selected" data-category="Personal">Personal</button>
+                            <button type="button" class="cat-pill" data-category="Work">Work</button>
+                            <button type="button" class="cat-pill" data-category="Ideas">Ideas</button>
+                            <button type="button" class="cat-pill" data-category="Study">Study</button>
+                        </div>
+
+                        <div class="composer-submit-group">
+                            <span class="shortcut-hint">Ctrl/⌘ + Enter</span>
+                            <button id="add-note-btn" type="button" class="btn-prism magnetic-target">Add Note</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Filter & Sort Bar -->
+                <section class="liquid-glass controls-bar" aria-label="Filter and sort notes">
+                    <div id="filter-pills" class="filter-pills">
+                        <button type="button" class="filter-pill is-active" data-filter="All">All</button>
+                        <button type="button" class="filter-pill" data-filter="Pinned">Pinned</button>
+                        <button type="button" class="filter-pill" data-filter="Personal">Personal</button>
+                        <button type="button" class="filter-pill" data-filter="Work">Work</button>
+                        <button type="button" class="filter-pill" data-filter="Ideas">Ideas</button>
+                        <button type="button" class="filter-pill" data-filter="Study">Study</button>
+                    </div>
+
+                    <div class="sort-wrap">
+                        <label for="sort-select" class="sort-label">Sort</label>
+                        <select id="sort-select" class="sort-select">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- Responsive 3D Liquid Glass Notes Grid -->
+                <section id="notes-grid" class="notes-grid" aria-live="polite"></section>
+
+            </div>
+        </main>
+
+        <!-- Minimal Footer with Water-Reflection Shimmer -->
+        <footer class="site-footer">
+            <div class="content-wrap">
+                <div class="water-horizon" aria-hidden="true"></div>
+                <div class="footer-reflection" aria-hidden="true">Your Sunlit Notes</div>
+                <p class="footer-copy">Crafted with precision &amp; liquid glass light. Saved locally in your browser.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Liquid Glass Edit Modal -->
+    <div id="edit-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-modal-heading">
+        <div class="liquid-glass modal-card">
+            <div class="modal-header">
+                <h2 id="edit-modal-heading" class="modal-heading">Edit <em>Note</em></h2>
+                <button id="modal-close-btn" type="button" class="modal-close-btn magnetic-target" aria-label="Close modal">&times;</button>
+            </div>
+
+            <input
+                id="edit-title"
+                type="text"
+                class="composer-title-input"
+                placeholder="Note title..."
+                maxlength="120"
+                style="margin-bottom: 12px;"
+            >
+
+            <textarea
+                id="edit-body"
+                class="composer-textarea"
+                placeholder="Write your note..."
+                style="min-height: 150px;"
+            ></textarea>
+
+            <div class="modal-footer">
+                <div id="edit-categories" class="category-selector">
+                    <button type="button" class="cat-pill" data-category="Personal">Personal</button>
+                    <button type="button" class="cat-pill" data-category="Work">Work</button>
+                    <button type="button" class="cat-pill" data-category="Ideas">Ideas</button>
+                    <button type="button" class="cat-pill" data-category="Study">Study</button>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button id="modal-cancel-btn" type="button" class="btn-glass liquid-glass magnetic-target">Cancel</button>
+                    <button id="modal-save-btn" type="button" class="btn-prism magnetic-target">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liquid Glass Toast Container -->
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var STORAGE_KEY = 'sunlit_liquid_notes_v1';
+            var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var isFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+            var pointer = {
+                x: window.innerWidth * 0.5,
+                y: window.innerHeight * 0.5,
+                nx: 0.5,
+                ny: 0.5,
+                smoothX: 0.5,
+                smoothY: 0.5,
+                speed: 0
+            };
+            var scrollY = window.scrollY || 0;
+
+            /* =========================================================
+               1. Notes App State & Starter Data
+               ========================================================= */
+            var state = {
+                notes: [],
+                filter: 'All',
+                sort: 'newest',
+                search: '',
+                composerCategory: 'Personal',
+                composerPinned: false,
+                editingId: null,
+                editCategory: 'Personal'
+            };
+
+            function getStarterNotes() {
+                var now = Date.now();
+                return [
+                    {
+                        id: 'note-' + (now - 3000),
+                        title: 'Welcome to Sunlit Liquid Notes',
+                        body: 'Enjoy a calm, tactile note-taking space with WebGL citrus fluid ripples, refractive glass cards, and 3D hover tilt.\n\nTry pinning important notes, filtering by category, or pressing Ctrl/Cmd + Enter to save quickly.',
+                        category: 'Personal',
+                        pinned: true,
+                        createdAt: now - 300000
+                    },
+                    {
+                        id: 'note-' + (now - 2000),
+                        title: 'ML Model Evaluation Checklist',
+                        body: '• Split dataset into train, validation, and test sets\n• Check feature correlations and handle missing values\n• Compare baseline RMSE against tuned gradient boosting\n• Document preprocessing pipeline for reproducibility',
+                        category: 'Study',
+                        pinned: false,
+                        createdAt: now - 180000
+                    },
+                    {
+                        id: 'note-' + (now - 1000),
+                        title: 'Weekend Product Ideas',
+                        body: 'Build a lightweight semantic search plugin for local markdown notes using sentence embeddings and a clean liquid-glass command palette.',
+                        category: 'Ideas',
+                        pinned: false,
+                        createdAt: now - 60000
+                    }
+                ];
+            }
+
+            function loadNotes() {
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        var parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed)) {
+                            state.notes = parsed;
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    // Fallback to starter notes if localStorage is unavailable
+                }
+                state.notes = getStarterNotes();
+                saveNotes();
+            }
+
+            function saveNotes() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.notes));
+                } catch (e) {
+                    // Ignore storage quota errors gracefully
+                }
+            }
+
+            /* =========================================================
+               2. Toast Notifications & Clipboard Utility
+               ========================================================= */
+            function showToast(message) {
+                var stack = document.getElementById('toast-stack');
+                if (!stack) return;
+
+                var item = document.createElement('div');
+                item.className = 'toast-item liquid-glass';
+                item.innerHTML = '<span class="toast-dot"></span><span></span>';
+                item.querySelector('span:last-child').textContent = message;
+                stack.appendChild(item);
+
+                setTimeout(function () {
+                    item.classList.add('is-out');
+                    setTimeout(function () {
+                        if (item.parentNode) item.parentNode.removeChild(item);
+                    }, 300);
+                }, 2200);
+            }
+
+            function copyTextToClipboard(text) {
+                var textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Copied to clipboard');
+                } catch (e) {
+                    showToast('Unable to copy');
+                }
+                document.body.removeChild(textarea);
+            }
+
+            function formatTimestamp(ts) {
+                try {
+                    var d = new Date(ts);
+                    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
+                           ' · ' +
+                           d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+                } catch (e) {
+                    return '';
+                }
+            }
+
+            /* =========================================================
+               3. Render Notes Grid & Update Counters
+               ========================================================= */
+            function getFilteredNotes() {
+                var query = state.search.trim().toLowerCase();
+                var list = state.notes.filter(function (note) {
+                    if (state.filter === 'Pinned' && !note.pinned) return false;
+                    if (state.filter !== 'All' && state.filter !== 'Pinned' && note.category !== state.filter) return false;
+                    if (query) {
+                        var hay = (note.title + ' ' + note.body + ' ' + note.category).toLowerCase();
+                        if (hay.indexOf(query) === -1) return false;
+                    }
+                    return true;
+                });
+
+                list.sort(function (a, b) {
+                    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+                    return state.sort === 'newest' ? b.createdAt - a.createdAt : a.createdAt - b.createdAt;
+                });
+
+                return list;
+            }
+
+            function updateCountBadge() {
+                var badge = document.getElementById('notes-count-badge');
+                if (!badge) return;
+                var total = state.notes.length;
+                badge.textContent = total + (total === 1 ? ' Note' : ' Notes');
+            }
+
+            function renderNotes() {
+                var grid = document.getElementById('notes-grid');
+                if (!grid) return;
+
+                updateCountBadge();
+                var notes = getFilteredNotes();
+                grid.innerHTML = '';
+
+                if (notes.length === 0) {
+                    var empty = document.createElement('div');
+                    empty.className = 'empty-state liquid-glass';
+                    empty.innerHTML =
+                        '<svg class="empty-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+                            '<path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"></path>' +
+                        '</svg>' +
+                        '<h3 class="empty-title">No notes found</h3>' +
+                        '<p class="empty-desc">Try adjusting your search or filter, or write a new sunlit note above.</p>';
+                    grid.appendChild(empty);
+                    return;
+                }
+
+                notes.forEach(function (note) {
+                    var card = document.createElement('article');
+                    card.className = 'note-crystal liquid-glass';
+                    card.setAttribute('data-id', note.id);
+
+                    var pinBadgeHtml = note.pinned
+                        ? '<span class="pin-indicator">Pinned</span>'
+                        : '';
+
+                    card.innerHTML =
+                        '<div class="specular-sheen" aria-hidden="true"></div>' +
+                        '<div class="note-inner">' +
+                            '<div>' +
+                                '<div class="note-meta-top">' +
+                                    '<div class="note-badges">' +
+                                        '<span class="note-category-badge" data-cat="' + escapeHtml(note.category) + '">' + escapeHtml(note.category) + '</span>' +
+                                        pinBadgeHtml +
+                                    '</div>' +
+                                    '<span class="note-timestamp">' + escapeHtml(formatTimestamp(note.createdAt)) + '</span>' +
+                                '</div>' +
+                                '<h3 class="note-title">' + escapeHtml(note.title || 'Untitled Note') + '</h3>' +
+                                '<p class="note-body">' + escapeHtml(note.body) + '</p>' +
+                            '</div>' +
+                            '<div class="note-actions">' +
+                                '<button type="button" class="icon-action-btn magnetic-target ' + (note.pinned ? 'is-pinned-active' : '') + '" data-action="pin" title="Pin or unpin">' +
+                                    (note.pinned ? 'Unpin' : 'Pin') +
+                                '</button>' +
+                                '<button type="button" class="icon-action-btn magnetic-target" data-action="copy" title="Copy note">Copy</button>' +
+                                '<button type="button" class="icon-action-btn magnetic-target" data-action="edit" title="Edit note">Edit</button>' +
+                                '<button type="button" class="icon-action-btn delete-btn magnetic-target" data-action="delete" title="Delete note">Delete</button>' +
+                            '</div>' +
+                        '</div>';
+
+                    bindCardEffects(card);
+                    grid.appendChild(card);
+                });
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            /* =========================================================
+               4. CRUD Operations & Modal Editing
+               ========================================================= */
+            function addNoteFromComposer() {
+                var titleInput = document.getElementById('composer-title');
+                var bodyInput = document.getElementById('composer-body');
+                var title = titleInput.value.trim();
+                var body = bodyInput.value.trim();
+
+                if (!title && !body) {
+                    showToast('Write a title or note first');
+                    bodyInput.focus();
+                    return;
+                }
+
+                var newNote = {
+                    id: 'note-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                    title: title || 'Untitled Note',
+                    body: body,
+                    category: state.composerCategory,
+                    pinned: state.composerPinned,
+                    createdAt: Date.now()
+                };
+
+                state.notes.unshift(newNote);
+                saveNotes();
+
+                // Reset composer
+                titleInput.value = '';
+                bodyInput.value = '';
+                state.composerPinned = false;
+                updateComposerPinUI();
+
+                renderNotes();
+                showToast('Note saved');
+            }
+
+            function updateComposerPinUI() {
+                var btn = document.getElementById('composer-pin-btn');
+                var label = document.getElementById('composer-pin-label');
+                if (!btn || !label) return;
+                btn.classList.toggle('is-pinned', state.composerPinned);
+                btn.setAttribute('aria-pressed', state.composerPinned ? 'true' : 'false');
+                label.textContent = state.composerPinned ? 'Pinned' : 'Pin';
+            }
+
+            function openEditModal(id) {
+                var note = state.notes.find(function (n) { return n.id === id; });
+                if (!note) return;
+
+                state.editingId = id;
+                state.editCategory = note.category;
+
+                document.getElementById('edit-title').value = note.title;
+                document.getElementById('edit-body').value = note.body;
+
+                var catBtns = document.querySelectorAll('#edit-categories .cat-pill');
+                catBtns.forEach(function (btn) {
+                    btn.classList.toggle('is-selected', btn.getAttribute('data-category') === note.category);
+                });
+
+                var modal = document.getElementById('edit-modal');
+                modal.classList.add('is-open');
+                setTimeout(function () {
+                    document.getElementById('edit-title').focus();
+                }, 100);
+            }
+
+            function closeEditModal() {
+                var modal = document.getElementById('edit-modal');
+                modal.classList.remove('is-open');
+                state.editingId = null;
+            }
+
+            function saveEditModal() {
+                if (!state.editingId) return;
+                var note = state.notes.find(function (n) { return n.id === state.editingId; });
+                if (!note) return;
+
+                var newTitle = document.getElementById('edit-title').value.trim();
+                var newBody = document.getElementById('edit-body').value.trim();
+                if (!newTitle && !newBody) {
+                    showToast('Note cannot be empty');
+                    return;
+                }
+
+                note.title = newTitle || 'Untitled Note';
+                note.body = newBody;
+                note.category = state.editCategory;
+                saveNotes();
+                closeEditModal();
+                renderNotes();
+                showToast('Note updated');
+            }
+
+            function initAppEvents() {
+                // Composer category selection
+                document.getElementById('composer-categories').addEventListener('click', function (e) {
+                    var btn = e.target.closest('.cat-pill');
+                    if (!btn) return;
+                    state.composerCategory = btn.getAttribute('data-category');
+                    this.querySelectorAll('.cat-pill').forEach(function (el) {
+                        el.classList.toggle('is-selected', el === btn);
+                    });
+                });
+
+                // Composer pin toggle
+                document.getElementById('composer-pin-btn').addEventListener('click', function () {
+                    state.composerPinned = !state.composerPinned;
+                    updateComposerPinUI();
+                });
+
+                // Add note button & Ctrl/Cmd+Enter shortcut
+                document.getElementById('add-note-btn').addEventListener('click', addNoteFromComposer);
+                document.getElementById('composer-body').addEventListener('keydown', function (e) {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        addNoteFromComposer();
+                    }
+                });
+
+                // Nav "+ New Note" button
+                document.getElementById('new-note-btn').addEventListener('click', function () {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    setTimeout(function () {
+                        document.getElementById('composer-title').focus();
+                    }, 220);
+                });
+
+                // Live search
+                document.getElementById('search-input').addEventListener('input', function (e) {
+                    state.search = e.target.value;
+                    renderNotes();
+                });
+
+                // Filter pills
+                document.getElementById('filter-pills').addEventListener('click', function (e) {
+                    var btn = e.target.closest('.filter-pill');
+                    if (!btn) return;
+                    state.filter = btn.getAttribute('data-filter');
+                    this.querySelectorAll('.filter-pill').forEach(function (el) {
+                        el.classList.toggle('is-active', el === btn);
+                    });
+                    renderNotes();
+                });
+
+                // Sort selector
+                document.getElementById('sort-select').addEventListener('change', function (e) {
+                    state.sort = e.target.value;
+                    renderNotes();
+                });
+
+                // Delegated card actions (Pin, Copy, Edit, Delete)
+                document.getElementById('notes-grid').addEventListener('click', function (e) {
+                    var actionBtn = e.target.closest('[data-action]');
+                    if (!actionBtn) return;
+                    var card = actionBtn.closest('.note-crystal');
+                    if (!card) return;
+                    var id = card.getAttribute('data-id');
+                    var action = actionBtn.getAttribute('data-action');
+                    var note = state.notes.find(function (n) { return n.id === id; });
+                    if (!note) return;
+
+                    if (action === 'pin') {
+                        note.pinned = !note.pinned;
+                        saveNotes();
+                        renderNotes();
+                        showToast(note.pinned ? 'Note pinned' : 'Note unpinned');
+                    } else if (action === 'copy') {
+                        copyTextToClipboard(note.title + '\n\n' + note.body);
+                    } else if (action === 'edit') {
+                        openEditModal(id);
+                    } else if (action === 'delete') {
+                        card.classList.add('is-leaving');
+                        setTimeout(function () {
+                            state.notes = state.notes.filter(function (n) { return n.id !== id; });
+                            saveNotes();
+                            renderNotes();
+                            showToast('Note deleted');
+                        }, 240);
+                    }
+                });
+
+                // Modal category selection & buttons
+                document.getElementById('edit-categories').addEventListener('click', function (e) {
+                    var btn = e.target.closest('.cat-pill');
+                    if (!btn) return;
+                    state.editCategory = btn.getAttribute('data-category');
+                    this.querySelectorAll('.cat-pill').forEach(function (el) {
+                        el.classList.toggle('is-selected', el === btn);
+                    });
+                });
+
+                document.getElementById('modal-close-btn').addEventListener('click', closeEditModal);
+                document.getElementById('modal-cancel-btn').addEventListener('click', closeEditModal);
+                document.getElementById('modal-save-btn').addEventListener('click', saveEditModal);
+                document.getElementById('edit-modal').addEventListener('click', function (e) {
+                    if (e.target === this) closeEditModal();
+                });
+                window.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') closeEditModal();
+                });
+            }
+
+            /* =========================================================
+               5. Intro Preloader Curtain & Staggered Reveal
+               ========================================================= */
+            function runPreloader() {
+                var curtain = document.getElementById('intro-curtain');
+                var countEl = document.getElementById('preloader-count');
+                var fillEl = document.getElementById('preloader-fill');
+                var words = document.querySelectorAll('.reveal-word');
+
+                function revealWords() {
+                    words.forEach(function (word, idx) {
+                        setTimeout(function () {
+                            word.classList.add('is-shown');
+                        }, 85 * idx);
+                    });
+                }
+
+                if (prefersReducedMotion || !curtain) {
+                    if (curtain) curtain.classList.add('is-hidden');
+                    revealWords();
+                    return;
+                }
+
+                var progress = 0;
+                var timer = setInterval(function () {
+                    progress += Math.floor(Math.random() * 18) + 14;
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(timer);
+                        if (countEl) countEl.textContent = '100%';
+                        if (fillEl) fillEl.style.width = '100%';
+                        setTimeout(function () {
+                            curtain.classList.add('is-hidden');
+                            revealWords();
+                        }, 180);
+                    } else {
+                        if (countEl) countEl.textContent = progress + '%';
+                        if (fillEl) fillEl.style.width = progress + '%';
+                    }
+                }, 55);
+            }
+
+            /* =========================================================
+               6. Full-Screen WebGL Sunlit Citrus Liquid Fluid Shader
+               ========================================================= */
+            function initFluidBackground() {
+                var canvas = document.getElementById('ripple-canvas');
+                if (!canvas) return;
+
+                var gl = null;
+                try {
+                    gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' }) ||
+                         canvas.getContext('experimental-webgl');
+                } catch (e) {
+                    gl = null;
+                }
+
+                if (!gl) {
+                    initFallbackFluid2D(canvas);
+                    return;
+                }
+
+                var vertexSource = [
+                    'attribute vec2 a_pos;',
+                    'varying vec2 v_uv;',
+                    'void main() {',
+                    '  v_uv = a_pos * 0.5 + 0.5;',
+                    '  gl_Position = vec4(a_pos, 0.0, 1.0);',
+                    '}'
+                ].join('\n');
+
+                var fragmentSource = [
+                    'precision mediump float;',
+                    'varying vec2 v_uv;',
+                    'uniform vec2 u_res;',
+                    'uniform float u_time;',
+                    'uniform vec2 u_mouse;',
+                    'uniform float u_ripple;',
+                    'uniform float u_scroll;',
+                    '',
+                    'float hash(vec2 p) {',
+                    '  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);',
+                    '}',
+                    '',
+                    'float noise(vec2 p) {',
+                    '  vec2 i = floor(p);',
+                    '  vec2 f = fract(p);',
+                    '  vec2 u = f * f * (3.0 - 2.0 * f);',
+                    '  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),',
+                    '             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);',
+                    '}',
+                    '',
+                    'float liquidField(vec2 p, float t) {',
+                    '  float n1 = noise(p * 1.6 + vec2(t * 0.12, -t * 0.08));',
+                    '  float n2 = noise(p * 2.8 - vec2(t * 0.09, t * 0.14) + n1 * 1.35);',
+                    '  float wave = sin(p.x * 2.1 + n2 * 3.8 + t * 0.36) * cos(p.y * 1.9 - n1 * 3.2 - t * 0.28);',
+                    '  return wave * 0.5 + 0.5;',
+                    '}',
+                    '',
+                    'void main() {',
+                    '  vec2 uv = v_uv;',
+                    '  float aspect = u_res.x / max(u_res.y, 1.0);',
+                    '  vec2 p = (uv - 0.5) * vec2(aspect, 1.0);',
+                    '  p.y -= u_scroll * 0.00022;',
+                    '',
+                    '  vec2 m = (u_mouse - 0.5) * vec2(aspect, 1.0);',
+                    '  vec2 diff = p - m;',
+                    '  float dist = length(diff);',
+                    '  float rippleWave = sin(dist * 22.0 - u_time * 4.2) * exp(-dist * 3.8) * (0.022 + u_ripple * 0.036);',
+                    '  vec2 dir = dist > 0.001 ? diff / dist : vec2(0.0);',
+                    '  vec2 warped = p + dir * rippleWave;',
+                    '',
+                    '  float ca = 0.011 + u_ripple * 0.015;',
+                    '  float rField = liquidField(warped + vec2(ca, 0.0), u_time);',
+                    '  float gField = liquidField(warped, u_time);',
+                    '  float bField = liquidField(warped - vec2(ca, 0.005), u_time);',
+                    '',
+                    '  vec3 creamBase   = vec3(1.000, 0.984, 0.949);',
+                    '  vec3 lemonGold   = vec3(1.000, 0.902, 0.502);',
+                    '  vec3 tangerine   = vec3(1.000, 0.670, 0.340);',
+                    '  vec3 coralPeach  = vec3(1.000, 0.720, 0.620);',
+                    '  vec3 freshLime   = vec3(0.820, 0.960, 0.600);',
+                    '',
+                    '  float ribbonR = smoothstep(0.45, 0.95, rField);',
+                    '  float ribbonB = smoothstep(0.50, 0.96, bField);',
+                    '',
+                    '  vec3 col = creamBase;',
+                    '  col = mix(col, lemonGold, gField * 0.42);',
+                    '  col = mix(col, tangerine, ribbonR * 0.44);',
+                    '  col = mix(col, coralPeach, smoothstep(0.55, 0.92, rField * gField) * 0.38);',
+                    '  col = mix(col, freshLime, ribbonB * 0.34);',
+                    '',
+                    '  float mouseGlow = exp(-dist * 3.4) * (0.28 + u_ripple * 0.24);',
+                    '  col = mix(col, vec3(1.0, 0.995, 0.97), mouseGlow * 0.72);',
+                    '',
+                    '  gl_FragColor = vec4(col, 1.0);',
+                    '}'
+                ].join('\n');
+
+                function compileShader(type, source) {
+                    var shader = gl.createShader(type);
+                    gl.shaderSource(shader, source);
+                    gl.compileShader(shader);
+                    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                        gl.deleteShader(shader);
+                        return null;
+                    }
+                    return shader;
+                }
+
+                var vs = compileShader(gl.VERTEX_SHADER, vertexSource);
+                var fs = compileShader(gl.FRAGMENT_SHADER, fragmentSource);
+                if (!vs || !fs) {
+                    initFallbackFluid2D(canvas);
+                    return;
+                }
+
+                var program = gl.createProgram();
+                gl.attachShader(program, vs);
+                gl.attachShader(program, fs);
+                gl.linkProgram(program);
+                if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+                    initFallbackFluid2D(canvas);
+                    return;
+                }
+
+                gl.useProgram(program);
+
+                var buffer = gl.createBuffer();
+                gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+                gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+                    -1, -1, 1, -1, -1, 1,
+                    -1, 1, 1, -1, 1, 1
+                ]), gl.STATIC_DRAW);
+
+                var posLoc = gl.getAttribLocation(program, 'a_pos');
+                gl.enableVertexAttribArray(posLoc);
+                gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+                var uRes = gl.getUniformLocation(program, 'u_res');
+                var uTime = gl.getUniformLocation(program, 'u_time');
+                var uMouse = gl.getUniformLocation(program, 'u_mouse');
+                var uRipple = gl.getUniformLocation(program, 'u_ripple');
+                var uScroll = gl.getUniformLocation(program, 'u_scroll');
+
+                function resizeGL() {
+                    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                    canvas.width = Math.floor(window.innerWidth * dpr);
+                    canvas.height = Math.floor(window.innerHeight * dpr);
+                    gl.viewport(0, 0, canvas.width, canvas.height);
+                }
+
+                resizeGL();
+                window.addEventListener('resize', resizeGL);
+
+                var startTime = performance.now();
+                var rippleEnergy = 0;
+
+                function renderGL(now) {
+                    var elapsed = prefersReducedMotion ? 0 : (now - startTime) * 0.001;
+                    pointer.smoothX += (pointer.nx - pointer.smoothX) * 0.06;
+                    pointer.smoothY += (pointer.ny - pointer.smoothY) * 0.06;
+                    rippleEnergy += (Math.min(pointer.speed * 0.04, 1.0) - rippleEnergy) * 0.08;
+                    pointer.speed *= 0.88;
+
+                    gl.uniform2f(uRes, canvas.width, canvas.height);
+                    gl.uniform1f(uTime, elapsed);
+                    gl.uniform2f(uMouse, pointer.smoothX, 1.0 - pointer.smoothY);
+                    gl.uniform1f(uRipple, rippleEnergy);
+                    gl.uniform1f(uScroll, scrollY);
+
+                    gl.drawArrays(gl.TRIANGLES, 0, 6);
+                    if (!prefersReducedMotion) requestAnimationFrame(renderGL);
+                }
+
+                requestAnimationFrame(renderGL);
+            }
+
+            function initFallbackFluid2D(canvas) {
+                var ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                function resize2D() {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                }
+                resize2D();
+                window.addEventListener('resize', resize2D);
+
+                function draw2D(now) {
+                    var t = prefersReducedMotion ? 0 : now * 0.0004;
+                    ctx.fillStyle = '#FFFBF2';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    var g1 = ctx.createRadialGradient(
+                        canvas.width * (0.28 + Math.sin(t) * 0.1),
+                        canvas.height * (0.30 + Math.cos(t * 0.8) * 0.1),
+                        40,
+                        canvas.width * 0.28,
+                        canvas.height * 0.30,
+                        canvas.width * 0.55
+                    );
+                    g1.addColorStop(0, 'rgba(255, 168, 52, 0.36)');
+                    g1.addColorStop(0.5, 'rgba(255, 224, 102, 0.22)');
+                    g1.addColorStop(1, 'rgba(255, 251, 242, 0)');
+                    ctx.fillStyle = g1;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    var g2 = ctx.createRadialGradient(
+                        canvas.width * (0.74 + Math.cos(t * 0.9) * 0.08),
+                        canvas.height * (0.68 + Math.sin(t * 0.7) * 0.08),
+                        30,
+                        canvas.width * 0.74,
+                        canvas.height * 0.68,
+                        canvas.width * 0.48
+                    );
+                    g2.addColorStop(0, 'rgba(163, 230, 53, 0.26)');
+                    g2.addColorStop(0.5, 'rgba(255, 180, 140, 0.18)');
+                    g2.addColorStop(1, 'rgba(255, 251, 242, 0)');
+                    ctx.fillStyle = g2;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    if (!prefersReducedMotion) requestAnimationFrame(draw2D);
+                }
+                requestAnimationFrame(draw2D);
+            }
+
+            /* =========================================================
+               7. Floating Refractive Liquid Glass Droplets & Sparkle Motes
+               ========================================================= */
+            function initOrbLayer() {
+                var canvas = document.getElementById('orb-layer');
+                if (!canvas) return;
+                var ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                var width = 0;
+                var height = 0;
+
+                function resizeOrbs() {
+                    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    width = window.innerWidth;
+                    height = window.innerHeight;
+                    canvas.width = Math.floor(width * dpr);
+                    canvas.height = Math.floor(height * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+
+                resizeOrbs();
+                window.addEventListener('resize', resizeOrbs);
+
+                var orbCount = width < 768 ? 10 : 18;
+                var moteCount = width < 768 ? 22 : 42;
+                var orbs = [];
+                var motes = [];
+
+                for (var i = 0; i < orbCount; i++) {
+                    orbs.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        r: 14 + Math.random() * 34,
+                        depth: 0.3 + Math.random() * 0.85,
+                        vy: -0.14 - Math.random() * 0.24,
+                        phase: Math.random() * Math.PI * 2,
+                        tint: i % 3 === 0 ? 'rgba(255, 168, 52, 0.22)' : (i % 3 === 1 ? 'rgba(163, 230, 53, 0.20)' : 'rgba(255, 130, 92, 0.18)')
+                    });
+                }
+
+                for (var j = 0; j < moteCount; j++) {
+                    motes.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        r: 1.0 + Math.random() * 2.2,
+                        vy: -0.16 - Math.random() * 0.34,
+                        alpha: 0.22 + Math.random() * 0.42,
+                        twinkle: Math.random() * Math.PI * 2
+                    });
+                }
+
+                function drawOrbs() {
+                    ctx.clearRect(0, 0, width, height);
+                    var parallaxX = (pointer.smoothX - 0.5) * 42;
+                    var parallaxY = (pointer.smoothY - 0.5) * 42;
+
+                    for (var m = 0; m < motes.length; m++) {
+                        var mote = motes[m];
+                        if (!prefersReducedMotion) {
+                            mote.y += mote.vy;
+                            mote.twinkle += 0.024;
+                            if (mote.y < -10) {
+                                mote.y = height + 10;
+                                mote.x = Math.random() * width;
+                            }
+                        }
+                        var a = mote.alpha * (0.65 + 0.35 * Math.sin(mote.twinkle));
+                        ctx.beginPath();
+                        ctx.arc(mote.x, mote.y, mote.r, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(255, 255, 255, ' + a.toFixed(3) + ')';
+                        ctx.fill();
+                    }
+
+                    for (var k = 0; k < orbs.length; k++) {
+                        var orb = orbs[k];
+                        if (!prefersReducedMotion) {
+                            orb.y += orb.vy;
+                            orb.phase += 0.014;
+                            if (orb.y < -100) {
+                                orb.y = height + 100;
+                                orb.x = Math.random() * width;
+                            }
+                        }
+
+                        var drawX = orb.x + Math.sin(orb.phase) * 10 - parallaxX * orb.depth;
+                        var drawY = ((orb.y - scrollY * 0.14 * orb.depth) % (height + 200) + (height + 200)) % (height + 200) - 100;
+                        drawY -= parallaxY * orb.depth;
+
+                        var grad = ctx.createRadialGradient(
+                            drawX - orb.r * 0.32,
+                            drawY - orb.r * 0.32,
+                            orb.r * 0.08,
+                            drawX,
+                            drawY,
+                            orb.r
+                        );
+                        grad.addColorStop(0, 'rgba(255, 255, 255, 0.78)');
+                        grad.addColorStop(0.45, 'rgba(255, 255, 255, 0.22)');
+                        grad.addColorStop(0.82, orb.tint);
+                        grad.addColorStop(1, 'rgba(255, 255, 255, 0.55)');
+
+                        ctx.beginPath();
+                        ctx.arc(drawX, drawY, orb.r, 0, Math.PI * 2);
+                        ctx.fillStyle = grad;
+                        ctx.fill();
+
+                        ctx.lineWidth = 1.1;
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+                        ctx.stroke();
+
+                        ctx.beginPath();
+                        ctx.arc(drawX, drawY, orb.r * 0.76, Math.PI * 1.12, Math.PI * 1.48);
+                        ctx.lineWidth = Math.max(1.4, orb.r * 0.08);
+                        ctx.lineCap = 'round';
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+                        ctx.stroke();
+                    }
+
+                    if (!prefersReducedMotion) requestAnimationFrame(drawOrbs);
+                }
+
+                requestAnimationFrame(drawOrbs);
+            }
+
+            /* =========================================================
+               8. Custom Lens Cursor, Magnetic Pull & 3D Tilt Sheen
+               ========================================================= */
+            function bindCardEffects(card) {
+                var sheen = card.querySelector('.specular-sheen');
+                var isCrystal = card.classList.contains('note-crystal');
+
+                card.addEventListener('mousemove', function (e) {
+                    var rect = card.getBoundingClientRect();
+                    var x = e.clientX - rect.left;
+                    var y = e.clientY - rect.top;
+
+                    if (sheen) {
+                        sheen.style.background = 'radial-gradient(340px circle at ' + x + 'px ' + y + 'px, rgba(255, 255, 255, 0.85), rgba(255, 198, 70, 0.14) 42%, rgba(255, 255, 255, 0) 74%)';
+                    }
+
+                    if (isCrystal && !prefersReducedMotion && isFinePointer) {
+                        var rx = ((y / rect.height) - 0.5) * -8;
+                        var ry = ((x / rect.width) - 0.5) * 8;
+                        card.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-4px)';
+                    }
+                });
+
+                card.addEventListener('mouseleave', function () {
+                    if (isCrystal) {
+                        card.style.transform = 'rotateX(0deg) rotateY(0deg) translateY(0px)';
+                    }
+                });
+            }
+
+            function initInteractions() {
+                var header = document.getElementById('site-header');
+                var cursorRing = document.getElementById('cursor-ring');
+                var cursorDot = document.getElementById('cursor-dot');
+                var ringX = pointer.x;
+                var ringY = pointer.y;
+
+                window.addEventListener('mousemove', function (e) {
+                    var dx = e.clientX - pointer.x;
+                    var dy = e.clientY - pointer.y;
+                    pointer.speed = Math.sqrt(dx * dx + dy * dy);
+                    pointer.x = e.clientX;
+                    pointer.y = e.clientY;
+                    pointer.nx = e.clientX / Math.max(window.innerWidth, 1);
+                    pointer.ny = e.clientY / Math.max(window.innerHeight, 1);
+
+                    if (cursorDot && cursorRing && isFinePointer) {
+                        cursorDot.style.opacity = '1';
+                        cursorRing.style.opacity = '1';
+                        cursorDot.style.left = e.clientX + 'px';
+                        cursorDot.style.top = e.clientY + 'px';
+                    }
+                });
+
+                window.addEventListener('scroll', function () {
+                    scrollY = window.scrollY || 0;
+                    if (header) header.classList.toggle('is-scrolled', scrollY > 30);
+                }, { passive: true });
+
+                if (isFinePointer && cursorRing && !prefersReducedMotion) {
+                    function updateCursorRing() {
+                        ringX += (pointer.x - ringX) * 0.16;
+                        ringY += (pointer.y - ringY) * 0.16;
+                        cursorRing.style.left = ringX + 'px';
+                        cursorRing.style.top = ringY + 'px';
+                        requestAnimationFrame(updateCursorRing);
+                    }
+                    requestAnimationFrame(updateCursorRing);
+
+                    // Delegated magnetic pull & cursor expansion for static and dynamic buttons
+                    var activeMagEl = null;
+                    document.addEventListener('mouseover', function (e) {
+                        var target = e.target.closest('.magnetic-target');
+                        if (target) {
+                            activeMagEl = target;
+                            cursorRing.classList.add('is-active');
+                        }
+                    });
+                    document.addEventListener('mouseout', function (e) {
+                        if (activeMagEl && !activeMagEl.contains(e.relatedTarget)) {
+                            activeMagEl.style.transform = 'translate(0px, 0px)';
+                            activeMagEl = null;
+                            cursorRing.classList.remove('is-active');
+                        }
+                    });
+                    document.addEventListener('mousemove', function (e) {
+                        if (activeMagEl) {
+                            var rect = activeMagEl.getBoundingClientRect();
+                            var mx = (e.clientX - rect.left - rect.width * 0.5) * 0.2;
+                            var my = (e.clientY - rect.top - rect.height * 0.5) * 0.2;
+                            activeMagEl.style.transform = 'translate(' + mx.toFixed(1) + 'px, ' + my.toFixed(1) + 'px)';
+                        }
+                    });
+                }
+
+                // Bind specular sheen to static glass panels (composer)
+                document.querySelectorAll('.glass-panel').forEach(bindCardEffects);
+            }
+
+            /* =========================================================
+               Initialize Everything on Window Load
+               ========================================================= */
+            window.addEventListener('load', function () {
+                loadNotes();
+                initAppEvents();
+                renderNotes();
+                runPreloader();
+                initFluidBackground();
+                initOrbLayer();
+                initInteractions();
+            });
+        })();
+    </script>
 </body>
 </html>
