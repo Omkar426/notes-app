@@ -14,19 +14,143 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script>
+    
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js');
   }
 </script>
 
     <style>
+
+        /* Compact Note Cards (Prevents tall/narrow overlapping cards) */
+.note-crystal {
+    cursor: pointer;
+    min-width: 0;
+}
+.note-body {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-height: 6.8em;
+}
+.note-open-hint {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #059669;
+}
+
+/* Full Note Reader Page Modal */
+.read-page-card {
+    max-width: 760px;
+    padding: 28px 30px;
+}
+.read-page-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+.read-page-body {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #112A1E;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    border-radius: 18px;
+    padding: 18px 20px;
+    max-height: 55vh;
+    overflow-y: auto;
+}
+
+/* Clean Responsive Grids for Edit & Export Modals (Zero Overlap) */
+.modal-card {
+    overflow-x: hidden;
+}
+.modal-header {
+    flex-wrap: wrap;
+    row-gap: 10px;
+}
+.modal-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.export-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.export-grid-2 .field-group {
+    margin-bottom: 0;
+    min-width: 0;
+}
+.export-grid-2 .glass-input {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+.export-checks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    font-size: 12.5px;
+    color: #0B2217;
+}
+.export-check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    min-width: 0;
+}
+
+/* Mobile Alignment Fixes */
+@media (max-width: 640px) {
+    .notes-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    .modal-backdrop {
+        padding: 10px;
+        align-items: flex-end;
+    }
+    .modal-card,
+    .read-page-card {
+        padding: 20px 18px;
+        border-radius: 24px;
+        max-height: 90vh;
+    }
+    .modal-heading {
+        font-size: 24px;
+    }
+    .export-grid-2,
+    .export-checks-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .modal-footer {
+        justify-content: stretch;
+    }
+    .modal-footer > button {
+        flex: 1 1 auto;
+    }
+}
         /* =========================================================
 1. Base Reset & Gradient Green Liquid Glass Atmosphere
            ========================================================= */
-- { margin: 0; padding: 0; box-sizing: border-box; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
         html { scroll-behavior: smooth; background-color: #EEFBF3; }
         body {
             font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -1087,6 +1211,8 @@
                     <!-- Productivity Toolbar: Voice-to-Text, Audio Note, OCR, Auto-Tag, Quick Format -->
                     <div class="prod-toolbar">
                         <div class="prod-group">
+
+
                             <button id="composer-voice-btn" type="button" class="tool-pill" title="Voice-to-Text Dictation (Alt + V)">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
                                 <span id="composer-voice-label">Voice</span>
@@ -1104,6 +1230,17 @@
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
                                 <span>Image</span>
                             </button>
+
+                            <button id="composer-pdf-text-btn" type="button" class="tool-pill" title="Extract text from PDF">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="8" y1="13" x2="16" y2="13"/>
+        <line x1="8" y1="17" x2="13" y2="17"/>
+    </svg>
+    <span>PDF</span>
+</button>
+                            
                             <button id="composer-autotag-btn" type="button" class="tool-pill" title="Auto-suggest category & tags">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
                                 <span>Auto-Tag</span>
@@ -1262,26 +1399,52 @@
 
     <!-- ===================== MODALS ===================== -->
 
-    <!-- 1. Edit Note Modal -->
-    <div id="edit-modal" class="modal-backdrop" role="dialog" aria-modal="true">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h2 class="modal-heading">Edit <em>Note</em></h2>
-                <div style="display:flex;align-items:center;gap:8px;">
-                    <button id="edit-pin-btn" type="button" class="toggle-pill-btn">Pin</button>
-                    <button id="edit-vault-btn" type="button" class="toggle-pill-btn">Vault</button>
-                    <button type="button" class="modal-close-btn" data-close-modal="edit-modal">&times;</button>
-                </div>
-            </div>
-            <input id="edit-title" type="text" class="composer-title-input" placeholder="Note title..." maxlength="120" style="width:100%;margin-bottom:10px;">
-            <textarea id="edit-body" class="composer-textarea" style="min-height:150px;"></textarea>
-            <div id="edit-categories" class="category-selector" style="margin-bottom:14px;"></div>
-            <div class="modal-footer">
-                <button type="button" class="btn-glass" data-close-modal="edit-modal">Cancel</button>
-                <button type="button" class="btn-emerald" id="modal-save-btn">Save Changes</button>
+ <!-- 1. Edit Note Modal -->
+<div id="edit-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:680px;">
+        <div class="modal-header">
+            <h2 class="modal-heading">Edit <em>Note</em></h2>
+            <div class="modal-header-actions">
+                <button id="edit-pin-btn" type="button" class="toggle-pill-btn">Pin</button>
+                <button id="edit-vault-btn" type="button" class="toggle-pill-btn">Vault</button>
+                <button type="button" class="modal-close-btn" data-close-modal="edit-modal">&times;</button>
             </div>
         </div>
+        <div class="field-group">
+            <label class="field-label" for="edit-title">Note Title</label>
+            <input id="edit-title" type="text" class="glass-input" placeholder="Note title..." maxlength="120" style="font-size:17px;font-weight:600;">
+        </div>
+        <div class="field-group">
+            <label class="field-label" for="edit-body">Note Content</label>
+            <textarea id="edit-body" class="composer-textarea" style="min-height:220px;margin-bottom:0;"></textarea>
+        </div>
+        <div class="field-group" style="margin-top:12px;">
+            <label class="field-label">Category</label>
+            <div id="edit-categories" class="category-selector"></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-glass" id="edit-export-btn">Export PDF / DOC</button>
+            <button type="button" class="btn-glass" data-close-modal="edit-modal">Cancel</button>
+            <button type="button" class="btn-emerald" id="modal-save-btn">Save Changes</button>
+        </div>
     </div>
+</div>
+<!-- 1B. Full Note Page Reader Modal (Opens when you click a note card) -->
+<div id="read-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card read-page-card">
+        <div class="modal-header">
+            <h2 id="read-title" class="modal-heading" style="font-size:28px;line-height:1.2;">Note Title</h2>
+            <button type="button" class="modal-close-btn" data-close-modal="read-modal">&times;</button>
+        </div>
+        <div id="read-meta" class="read-page-meta"></div>
+        <div id="read-body" class="read-page-body"></div>
+        <div class="modal-footer">
+            <button type="button" class="btn-glass" id="read-export-btn">Export PDF / DOC</button>
+            <button type="button" class="btn-glass" id="read-copy-btn">Copy</button>
+            <button type="button" class="btn-emerald" id="read-edit-btn">Edit Note</button>
+        </div>
+    </div>
+</div>
 
     <!-- 2. App-Style Settings Modal (Account, Vault, Language, Quick Links) -->
     <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true">
@@ -1388,34 +1551,67 @@
         </div>
     </div>
 
-    <!-- 4. PDF & DOC Export Settings Modal -->
-    <div id="pdf-modal" class="modal-backdrop" role="dialog" aria-modal="true">
-        <div class="modal-card" style="max-width:520px;">
-            <div class="modal-header">
-                <h2 class="modal-heading">Export <em>Settings</em></h2>
-                <button type="button" class="modal-close-btn" data-close-modal="pdf-modal">&times;</button>
-            </div>
-            <div class="field-group">
-                <label class="field-label" for="pdf-custom-header">Document Header Title</label>
-                <input id="pdf-custom-header" type="text" class="glass-input" value="Leaf Notes">
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                <div class="field-group">
-                    <label class="field-label" for="pdf-custom-date">Date</label>
-                    <input id="pdf-custom-date" type="date" class="glass-input">
-                </div>
-                <div class="field-group">
-                    <label class="field-label" for="pdf-custom-filename">File Name</label>
-                    <input id="pdf-custom-filename" type="text" class="glass-input" value="Leaf_Notes">
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-glass" id="doc-download-btn">Download DOC</button>
-                <button type="button" class="btn-emerald" id="pdf-download-btn">Download PDF</button>
+<!-- 4. PDF & DOC Export Settings Modal -->
+<div id="pdf-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:540px;">
+        <div class="modal-header">
+            <h2 class="modal-heading">Export <em>PDF &amp; DOC</em></h2>
+            <button type="button" class="modal-close-btn" data-close-modal="pdf-modal">&times;</button>
+        </div>
+
+        <div class="settings-box" style="padding:12px 14px;margin-bottom:14px;">
+            <div class="field-label" style="margin-bottom:8px;">Document Options (PDF &amp; DOC)</div>
+            <div class="export-checks-grid">
+                <label class="export-check-item">
+                    <input id="exp-remove-header" type="checkbox"> <span>Remove Header / File Name</span>
+                </label>
+                <label class="export-check-item">
+                    <input id="exp-remove-tagline" type="checkbox"> <span>Remove Tag / Category Line</span>
+                </label>
+                <label class="export-check-item">
+                    <input id="exp-remove-space" type="checkbox" checked> <span>Remove Extra Space</span>
+                </label>
+                <label class="export-check-item">
+                    <input id="exp-remove-pagenum" type="checkbox"> <span>Remove Page Numbers</span>
+                </label>
             </div>
         </div>
-    </div>
 
+        <div id="exp-header-fields" class="export-grid-2">
+            <div class="field-group">
+                <label class="field-label" for="pdf-custom-header">Document Header Title</label>
+                <input id="pdf-custom-header" type="text" class="glass-input" value="Leaf Notes" placeholder="Leave blank to hide">
+            </div>
+            <div class="field-group">
+                <label class="field-label" for="pdf-custom-date">Date</label>
+                <input id="pdf-custom-date" type="date" class="glass-input">
+            </div>
+        </div>
+
+        <div class="export-grid-2">
+            <div class="field-group">
+                <label class="field-label" for="pdf-custom-filename">Download File Name</label>
+                <input id="pdf-custom-filename" type="text" class="glass-input" value="Leaf_Notes">
+            </div>
+            <div class="field-group">
+                <label class="field-label" for="exp-font-size">Font Size</label>
+                <select id="exp-font-size" class="glass-input" style="padding:10px 12px;">
+                    <option value="11.5">Small (11.5px)</option>
+                    <option value="13" selected>Normal (13px)</option>
+                    <option value="15">Large (15px)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-glass" id="txt-download-btn">Download TXT</button>
+            <button type="button" class="btn-glass" id="doc-download-btn">Download DOC</button>
+            <button type="button" class="btn-emerald" id="pdf-download-btn">Download PDF</button>
+        </div>
+    </div>
+</div>
+       
+    
     <!-- 5. Shareable Web Link Modal -->
     <div id="share-modal" class="modal-backdrop" role="dialog" aria-modal="true">
         <div class="modal-card" style="max-width:520px;">
@@ -1484,6 +1680,30 @@
         </div>
     </div>
 </div>
+
+<!-- 7B. PDF-to-Text Modal -->
+<div id="pdf-text-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:560px;">
+        <div class="modal-header">
+            <h2 class="modal-heading">PDF <em>to Text</em></h2>
+            <button type="button" class="modal-close-btn" data-close-modal="pdf-text-modal">&times;</button>
+        </div>
+        <div id="pdf-text-dropzone" class="ocr-dropzone">
+            <div class="ocr-scan-line"></div>
+            <p style="font-size:14px;font-weight:600;color:#065F46;">Tap or drop a PDF file to extract text</p>
+            <p id="pdf-text-status" style="font-size:12px;color:#2D4F3E;margin-top:4px;">Extracts all pages locally in your browser</p>
+            <input id="pdf-text-input" type="file" accept="application/pdf,.pdf" style="display:none;">
+        </div>
+        <textarea id="pdf-text-result" class="composer-textarea" placeholder="Extracted PDF text will appear here (editable)..." style="min-height:150px;"></textarea>
+        <div class="modal-footer">
+            <button type="button" class="btn-glass" id="pdf-text-copy-btn">Copy Text</button>
+            <button type="button" class="btn-glass" data-close-modal="pdf-text-modal">Cancel</button>
+            <button type="button" class="btn-emerald" id="pdf-text-insert-btn">Insert into Note</button>
+        </div>
+    </div>
+</div>
+
+
 
     <!-- 8. 3D Study Flashcards Modal -->
     <div id="flashcard-modal" class="modal-backdrop" role="dialog" aria-modal="true">
@@ -1686,14 +1906,20 @@
                 } catch (e) { showToast('Could not copy'); }
             }
 
-            function downloadFile(filename, content, mime) {
-                var blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
-                var url = URL.createObjectURL(blob);
-                var a = document.createElement('a');
-                a.href = url; a.download = filename;
-                document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-            }
+          function downloadFile(filename, content, mime) {
+    var blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+        if (a.parentNode) a.parentNode.removeChild(a);
+        URL.revokeObjectURL(url);
+    }, 1500);
+}
 
             function openModal(id) { var m = document.getElementById(id); if (m) m.classList.add('is-open'); }
             function closeModal(id) { var m = document.getElementById(id); if (m) m.classList.remove('is-open'); }
@@ -2205,82 +2431,276 @@
                 return sel.length > 0 ? sel : getFilteredNotes();
             }
 
-            function openPdfModal() {
-                var notes = getTargetNotesForBulk();
-                if (!notes.length) { showToast('No notes to export'); return; }
-                document.getElementById('pdf-custom-date').value = getTodayIso();
-                document.getElementById('pdf-custom-filename').value = notes.length === 1 ? sanitizeFilename(notes[0].title) : 'Leaf_Notes';
-                openModal('pdf-modal');
+         function openReadModal(note) {
+    if (!note) return;
+    state.readingId = note.id;
+    document.getElementById('read-title').textContent = note.title || 'Untitled Note';
+    document.getElementById('read-body').textContent = note.body || '(Empty note)';
+    var tagsHtml = (note.tags && note.tags.length)
+        ? note.tags.map(function (t) { return '<span class="note-tag-mini">#' + esc(t) + '</span>'; }).join('')
+        : '';
+    document.getElementById('read-meta').innerHTML =
+        '<span class="note-category-badge">' + (ICONS[note.category] || ICONS.Custom) + '<span>' + esc(note.category || 'Personal') + '</span></span>' +
+        '<span style="font-size:12px;color:#2D4F3E;">' + esc(formatDate(note.createdAt)) + '</span>' +
+        tagsHtml;
+    openModal('read-modal');
+}
+
+function openEditModalByNote(note) {
+    if (!note) return;
+    state.editingId = note.id;
+    state.editCategory = note.category || 'Personal';
+    state.editPinned = !!note.pinned;
+    state.editVault = !!note.vaulted;
+    document.getElementById('edit-title').value = note.title || '';
+    document.getElementById('edit-body').value = note.body || '';
+    document.getElementById('edit-pin-btn').classList.toggle('is-active', state.editPinned);
+    document.getElementById('edit-vault-btn').classList.toggle('is-active', state.editVault);
+    renderCategorySelectors();
+    openModal('edit-modal');
+}
+
+function getExportTargetNotes() {
+    if (state.exportNotesOverride && state.exportNotesOverride.length) {
+        return state.exportNotesOverride;
+    }
+    return getTargetNotesForBulk();
+}
+
+function getExportOptions() {
+    var removeHeader = document.getElementById('exp-remove-header').checked;
+    var removeTagline = document.getElementById('exp-remove-tagline').checked;
+    var removeSpace = document.getElementById('exp-remove-space').checked;
+    var removePageNum = document.getElementById('exp-remove-pagenum').checked;
+    var fontSize = parseFloat(document.getElementById('exp-font-size').value) || 13;
+    var headerTitle = removeHeader ? '' : document.getElementById('pdf-custom-header').value.trim();
+    var dateStr = removeHeader ? '' : document.getElementById('pdf-custom-date').value.trim();
+    var fnameBase = sanitizeFilename(document.getElementById('pdf-custom-filename').value.trim() || 'Document');
+
+    return {
+        removeHeader: removeHeader,
+        removeTagline: removeTagline,
+        removeSpace: removeSpace,
+        removePageNum: removePageNum,
+        fontSize: fontSize,
+        headerTitle: headerTitle,
+        dateStr: dateStr,
+        fnameBase: fnameBase
+    };
+}
+
+function openPdfModal(specificNotes) {
+    state.exportNotesOverride = Array.isArray(specificNotes) && specificNotes.length ? specificNotes : null;
+    var notes = getExportTargetNotes();
+    if (!notes.length) { showToast('No notes to export'); return; }
+
+    document.getElementById('pdf-custom-date').value = getTodayIso();
+    document.getElementById('pdf-custom-filename').value =
+        notes.length === 1 ? sanitizeFilename(notes[0].title) : 'Leaf_Notes';
+    document.getElementById('exp-header-fields').style.display =
+        document.getElementById('exp-remove-header').checked ? 'none' : 'grid';
+
+    openModal('pdf-modal');
+}
+
+function buildExportHtml(notes, opts) {
+    var pad = opts.removeSpace ? '4px 6px' : '18px 22px';
+    var lineH = opts.removeSpace ? '1.45' : '1.7';
+    var itemGap = opts.removeSpace ? '10px' : '20px';
+    var headerHtml = '';
+
+    if (!opts.removeHeader && (opts.headerTitle || opts.dateStr)) {
+        headerHtml =
+            '<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #A7F3D0;' +
+            'padding-bottom:' + (opts.removeSpace ? '6px' : '10px') + ';margin-bottom:' + (opts.removeSpace ? '10px' : '18px') + ';">' +
+                '<div style="font-size:' + (opts.fontSize + 7) + 'px;font-weight:700;color:#047857;">' + esc(opts.headerTitle) + '</div>' +
+                '<div style="font-size:11.5px;color:#3E6352;">' + esc(opts.dateStr) + '</div>' +
+            '</div>';
+    }
+
+    var notesHtml = notes.map(function (n, idx) {
+        var tagHtml = '';
+        if (!opts.removeTagline && n.category) {
+            var tagList = (n.tags && n.tags.length) ? ' · #' + n.tags.join(' #') : '';
+            tagHtml = '<div style="font-size:10.5px;font-weight:700;color:#059669;margin-bottom:3px;text-transform:uppercase;">' +
+                esc(n.category + tagList) + '</div>';
+        }
+        var bodyTxt = opts.removeSpace
+            ? String(n.body || '').replace(/\n{3,}/g, '\n\n').trim()
+            : String(n.body || '');
+        var divider = (idx < notes.length - 1)
+            ? 'padding-bottom:' + itemGap + ';margin-bottom:' + itemGap + ';border-bottom:1px solid #E2F5EB;'
+            : '';
+
+        return '<div style="' + divider + '">' +
+            tagHtml +
+            '<h2 style="font-size:' + (opts.fontSize + 4) + 'px;line-height:1.3;margin:0 0 ' + (opts.removeSpace ? '4px' : '8px') + ';color:#0B2217;word-break:break-word;">' + esc(n.title || 'Untitled') + '</h2>' +
+            '<div style="font-size:' + opts.fontSize + 'px;line-height:' + lineH + ';white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;color:#112A1E;margin:0;">' + esc(bodyTxt) + '</div>' +
+        '</div>';
+    }).join('');
+
+    return '<div style="width:760px;background:#ffffff;color:#0B2217;padding:' + pad + ';box-sizing:border-box;font-family:\'Plus Jakarta Sans\',\'Noto Sans Devanagari\',sans-serif;">' +
+        headerHtml + notesHtml + '</div>';
+}
+
+function findCleanBreakY(ctx, width, idealY, minY) {
+    var height = ctx.canvas.height;
+    var startY = Math.min(idealY, height - 1);
+    var endY = Math.max(minY, 0);
+
+    for (var y = startY; y >= endY; y--) {
+        var row = ctx.getImageData(0, y, width, 1).data;
+        var isWhiteRow = true;
+        for (var x = 0; x < row.length; x += 16) {
+            if (row[x] < 245 || row[x + 1] < 245 || row[x + 2] < 245) {
+                isWhiteRow = false;
+                break;
+            }
+        }
+        if (isWhiteRow) return y;
+    }
+    return idealY;
+}
+
+function exportTxtFile() {
+    var notes = getExportTargetNotes();
+    if (!notes || !notes.length) {
+        showToast('No notes to export');
+        return;
+    }
+
+    var content = notes.map(function (n) {
+        var tags = (n.tags && n.tags.length) ? '\nTags: #' + n.tags.join(' #') : '';
+        return (n.title || 'Untitled Note') +
+            '\nCategory: ' + (n.category || 'Personal') +
+            tags +
+            '\nDate: ' + formatDate(n.createdAt) +
+            '\n----------------------------------------\n' +
+            (n.body || '');
+    }).join('\n\n========================================\n\n');
+
+    var fname = (notes.length === 1 ? sanitizeFilename(notes[0].title) : 'Leaf_Notes') + '.txt';
+    downloadFile(fname, '\ufeff' + content, 'text/plain;charset=utf-8');
+    showToast('TXT downloaded');
+}
+
+function exportPdfFile() {
+    if (!window.jspdf || !window.html2canvas) {
+        showToast('PDF libraries are still loading — check your internet connection');
+        return;
+    }
+
+    var notes = getExportTargetNotes();
+    if (!notes.length) { showToast('Nothing to export'); return; }
+
+    var opts = getExportOptions();
+    var fname = opts.fnameBase + '.pdf';
+
+    var mount = document.createElement('div');
+    mount.style.position = 'absolute';
+    mount.style.top = '0';
+    mount.style.left = '-9999px';
+    mount.style.zIndex = '-1';
+    mount.innerHTML = buildExportHtml(notes, opts);
+    document.body.appendChild(mount);
+
+    var btn = document.getElementById('pdf-download-btn');
+    btn.disabled = true;
+    btn.textContent = 'Generating...';
+
+    Promise.resolve(document.fonts ? document.fonts.ready : true).then(function () {
+        var target = mount.firstElementChild;
+        return window.html2canvas(target, {
+            scale: 1.75,
+            backgroundColor: '#ffffff',
+            useCORS: true,
+            windowWidth: target.scrollWidth,
+            windowHeight: target.scrollHeight
+        });
+    }).then(function (canvas) {
+        var doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4', orientation: 'portrait' });
+        var pageW = doc.internal.pageSize.getWidth();
+        var pageH = doc.internal.pageSize.getHeight();
+        var marginX = opts.removeSpace ? 16 : 28;
+        var marginTop = opts.removeSpace ? 16 : 28;
+        var marginBottom = opts.removePageNum ? (opts.removeSpace ? 16 : 24) : 30;
+        var contentW = pageW - marginX * 2;
+        var contentH = pageH - marginTop - marginBottom;
+
+        var pxPerPt = canvas.width / contentW;
+        var maxSlicePx = Math.floor(contentH * pxPerPt);
+        var srcCtx = canvas.getContext('2d', { willReadFrequently: true });
+
+        var y = 0;
+        var pageCount = 0;
+
+        while (y < canvas.height) {
+            var remaining = canvas.height - y;
+            var sliceH = Math.min(maxSlicePx, remaining);
+
+            if (remaining > maxSlicePx) {
+                var idealEnd = y + maxSlicePx;
+                var minEnd = Math.max(y + Math.floor(maxSlicePx * 0.75), idealEnd - 140);
+                var cleanEnd = findCleanBreakY(srcCtx, canvas.width, idealEnd, minEnd);
+                sliceH = Math.max(1, cleanEnd - y);
             }
 
-            function buildExportHtml(notes, headerTitle, dateStr) {
-                return '<div style="width:780px;background:#fff;color:#0B2217;padding:42px 46px;font-family:\'Plus Jakarta Sans\',\'Noto Sans Devanagari\',sans-serif;">' +
-                    '<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #A7F3D0;padding-bottom:12px;margin-bottom:22px;">' +
-                        '<div style="font-size:26px;font-weight:700;color:#047857;">' + esc(headerTitle || 'Leaf Notes') + '</div>' +
-                        '<div style="font-size:12px;color:#3E6352;">' + esc(dateStr) + '</div>' +
-                    '</div>' +
-                    notes.map(function (n) {
-                        return '<div style="margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid #E2F5EB;">' +
-                            '<div style="font-size:11px;font-weight:700;color:#059669;margin-bottom:4px;">' + esc(n.category || 'Personal') + '</div>' +
-                            '<h2 style="font-size:19px;margin:0 0 8px;">' + esc(n.title || 'Untitled') + '</h2>' +
-                            '<div style="font-size:13.5px;line-height:1.7;white-space:pre-wrap;color:#1F3A2E;">' + esc(n.body || '') + '</div>' +
-                        '</div>';
-                    }).join('') +
-                '</div>';
+            var sliceCanvas = document.createElement('canvas');
+            sliceCanvas.width = canvas.width;
+            sliceCanvas.height = sliceH;
+            var sliceCtx = sliceCanvas.getContext('2d');
+            sliceCtx.fillStyle = '#ffffff';
+            sliceCtx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+            sliceCtx.drawImage(canvas, 0, y, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+
+            if (pageCount > 0) doc.addPage();
+            doc.addImage(sliceCanvas.toDataURL('image/jpeg', 0.92), 'JPEG', marginX, marginTop, contentW, sliceH / pxPerPt);
+
+            pageCount++;
+            y += sliceH;
+        }
+
+        if (!opts.removePageNum) {
+            for (var p = 1; p <= pageCount; p++) {
+                doc.setPage(p);
+                doc.setFontSize(9);
+                doc.setTextColor(100, 125, 112);
+                doc.text('Page ' + p + ' of ' + pageCount, pageW - marginX, pageH - 12, { align: 'right' });
             }
+        }
 
-            function exportPdfFile() {
-                var notes = getTargetNotesForBulk();
-                var headerTitle = document.getElementById('pdf-custom-header').value.trim();
-                var dateStr = document.getElementById('pdf-custom-date').value;
-                var fname = sanitizeFilename(document.getElementById('pdf-custom-filename').value) + '.pdf';
+        doc.save(fname);
+        showToast('PDF downloaded (' + pageCount + (pageCount === 1 ? ' page)' : ' pages)'));
+        closeModal('pdf-modal');
+    }).catch(function () {
+        showToast('PDF export failed — try DOC or TXT');
+    }).finally(function () {
+        if (mount.parentNode) mount.parentNode.removeChild(mount);
+        btn.disabled = false;
+        btn.textContent = 'Download PDF';
+    });
+}
 
-                var mount = document.createElement('div');
-                mount.style.position = 'fixed'; mount.style.left = '-9999px';
-                mount.innerHTML = buildExportHtml(notes, headerTitle, dateStr);
-                document.body.appendChild(mount);
+function exportDocFile() {
+    var notes = getExportTargetNotes();
+    if (!notes.length) { showToast('Nothing to export'); return; }
 
-                var btn = document.getElementById('pdf-download-btn');
-                btn.disabled = true; btn.textContent = 'Generating...';
+    var opts = getExportOptions();
+    var fname = opts.fnameBase + '.doc';
+    var pageMargin = opts.removeSpace ? '0.35in' : '0.75in';
 
-                Promise.resolve(document.fonts ? document.fonts.ready : true).then(function () {
-                    return window.html2canvas(mount.firstElementChild, { scale: 2, backgroundColor: '#fff' });
-                }).then(function (canvas) {
-                    var doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
-                    var w = doc.internal.pageSize.getWidth();
-                    var h = (canvas.height / canvas.width) * w;
-                    doc.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, w, Math.min(h, doc.internal.pageSize.getHeight()));
-                    doc.save(fname);
-                    showToast('PDF downloaded');
-                    closeModal('pdf-modal');
-                }).catch(function () {
-                    showToast('PDF export failed — try DOC or TXT');
-                }).finally(function () {
-                    if (mount.parentNode) mount.parentNode.removeChild(mount);
-                    btn.disabled = false; btn.textContent = 'Download PDF';
-                });
-            }
+    var html =
+        '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">' +
+        '<head><meta charset="UTF-8">' +
+        '<style>@page { size: A4; margin: ' + pageMargin + '; } body { margin: 0; padding: 0; font-family: Calibri, "Noto Sans Devanagari", Arial, sans-serif; }</style>' +
+        '</head><body>' +
+        buildExportHtml(notes, opts) +
+        '</body></html>';
 
-            function exportDocFile() {
-                var notes = getTargetNotesForBulk();
-                var headerTitle = document.getElementById('pdf-custom-header').value.trim();
-                var dateStr = document.getElementById('pdf-custom-date').value;
-                var fname = sanitizeFilename(document.getElementById('pdf-custom-filename').value) + '.doc';
-                var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="UTF-8"></head><body>' + buildExportHtml(notes, headerTitle, dateStr) + '</body></html>';
-                downloadFile(fname, '\ufeff' + html, 'application/msword;charset=utf-8');
-                showToast('DOC downloaded');
-                closeModal('pdf-modal');
-            }
-
-            function exportTxtFile() {
-                var notes = getTargetNotesForBulk();
-                if (!notes.length) { showToast('No notes to export'); return; }
-                var txt = notes.map(function (n, i) {
-                    return (i + 1) + '. ' + (n.title || 'Untitled') + ' [' + (n.category || 'Personal') + ']\n' + (n.body || '');
-                }).join('\n\n------------------------------\n\n');
-                downloadFile('Leaf_Notes.txt', txt, 'text/plain;charset=utf-8');
-                showToast('TXT downloaded');
-            }
+    downloadFile(fname, '\ufeff' + html, 'application/msword;charset=utf-8');
+    showToast('DOC downloaded');
+    closeModal('pdf-modal');
+}
 
             /* =========================================================
                Settings: Real Google Sign-In (GIS OAuth2), Vault & Language
@@ -2887,6 +3307,36 @@
             }
 
             function bindEvents() {
+
+                // Read Page Modal actions
+document.getElementById('read-edit-btn').addEventListener('click', function () {
+    var note = state.notes.find(function (n) { return n.id === state.readingId; });
+    closeModal('read-modal');
+    if (note) openEditModalByNote(note);
+});
+document.getElementById('read-copy-btn').addEventListener('click', function () {
+    var note = state.notes.find(function (n) { return n.id === state.readingId; });
+    if (note) copyText((note.title || '') + '\n\n' + (note.body || ''));
+});
+document.getElementById('read-export-btn').addEventListener('click', function () {
+    var note = state.notes.find(function (n) { return n.id === state.readingId; });
+    closeModal('read-modal');
+    if (note) openPdfModal([note]);
+});
+
+// Export directly from Edit Note Modal (uses current unsaved edits too)
+document.getElementById('edit-export-btn').addEventListener('click', function () {
+    var tempNote = {
+        title: document.getElementById('edit-title').value.trim() || 'Untitled Note',
+        body: document.getElementById('edit-body').value.trim(),
+        category: state.editCategory,
+        tags: []
+    };
+    closeModal('edit-modal');
+    openPdfModal([tempNote]);
+});
+
+// Toggle Header/Date visibility in Export Modal
                 // Close dropdowns on outside click
                 document.addEventListener('click', function (e) {
                     if (!e.target.closest('.dropdown-wrap')) closeAllDropdowns();
@@ -3077,6 +3527,128 @@ document.getElementById('ocr-insert-btn').addEventListener('click', function () 
     showToast('Text inserted into note');
 });
 
+// PDF-to-Text Modal (Client-Side via PDF.js)
+document.getElementById('composer-pdf-text-btn').addEventListener('click', function () {
+    openModal('pdf-text-modal');
+});
+
+var pdfZone = document.getElementById('pdf-text-dropzone');
+var pdfInput = document.getElementById('pdf-text-input');
+var pdfStatus = document.getElementById('pdf-text-status');
+var pdfResult = document.getElementById('pdf-text-result');
+
+function processPdfFile(file) {
+    if (!file || (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf'))) {
+        showToast('Please select a valid PDF file');
+        return;
+    }
+    if (!window.pdfjsLib) {
+        showToast('PDF reader is still loading — check your internet connection');
+        return;
+    }
+
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    pdfZone.classList.add('is-scanning');
+    pdfResult.value = '';
+    pdfStatus.textContent = 'Reading "' + file.name + '"...';
+
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+        var typedArray = new Uint8Array(ev.target.result);
+
+        window.pdfjsLib.getDocument({ data: typedArray }).promise.then(function (pdf) {
+            var totalPages = pdf.numPages;
+            var pagePromises = [];
+
+            for (var i = 1; i <= totalPages; i++) {
+                (function (pageNum) {
+                    pagePromises.push(
+                        pdf.getPage(pageNum).then(function (page) {
+                            return page.getTextContent().then(function (content) {
+                                pdfStatus.textContent = 'Extracting page ' + pageNum + ' of ' + totalPages + '...';
+                                var lines = [];
+                                var lastY = null;
+                                var currentLine = '';
+
+                                content.items.forEach(function (item) {
+                                    var y = item.transform ? Math.round(item.transform[5]) : null;
+                                    if (lastY !== null && y !== null && Math.abs(y - lastY) > 5) {
+                                        lines.push(currentLine.trim());
+                                        currentLine = item.str;
+                                    } else {
+                                        currentLine += (currentLine && item.str ? ' ' : '') + item.str;
+                                    }
+                                    lastY = y;
+                                });
+                                if (currentLine.trim()) lines.push(currentLine.trim());
+
+                                var pageText = lines.join('\n').trim();
+                                return totalPages > 1
+                                    ? '--- Page ' + pageNum + ' ---\n' + pageText
+                                    : pageText;
+                            });
+                        })
+                    );
+                })(i);
+            }
+
+            return Promise.all(pagePromises).then(function (pages) {
+                var fullText = pages.filter(Boolean).join('\n\n').trim();
+                pdfResult.value = fullText;
+                if (fullText) {
+                    pdfStatus.textContent = 'Extracted ' + totalPages + (totalPages === 1 ? ' page' : ' pages') + ' from ' + file.name;
+                    showToast('PDF text extracted');
+                } else {
+                    pdfStatus.textContent = 'No selectable text found (this PDF may be a scanned image — use Image scan instead).';
+                    showToast('No text found in PDF');
+                }
+            });
+        }).catch(function () {
+            pdfStatus.textContent = 'Could not read PDF. It may be password-protected or corrupted.';
+            showToast('PDF extraction failed');
+        }).finally(function () {
+            pdfZone.classList.remove('is-scanning');
+            pdfInput.value = '';
+        });
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+pdfZone.addEventListener('click', function () { pdfInput.click(); });
+pdfInput.addEventListener('change', function () {
+    if (pdfInput.files && pdfInput.files[0]) processPdfFile(pdfInput.files[0]);
+});
+pdfZone.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    pdfZone.style.borderColor = '#059669';
+});
+pdfZone.addEventListener('dragleave', function () {
+    pdfZone.style.borderColor = '';
+});
+pdfZone.addEventListener('drop', function (e) {
+    e.preventDefault();
+    pdfZone.style.borderColor = '';
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        processPdfFile(e.dataTransfer.files[0]);
+    }
+});
+
+document.getElementById('pdf-text-copy-btn').addEventListener('click', function () {
+    var txt = pdfResult.value.trim();
+    if (!txt) { showToast('No text to copy'); return; }
+    copyText(txt);
+});
+
+document.getElementById('pdf-text-insert-btn').addEventListener('click', function () {
+    var txt = pdfResult.value.trim();
+    if (!txt) { showToast('No text to insert'); return; }
+    insertAtCursor(document.getElementById('composer-body'), txt);
+    closeModal('pdf-text-modal');
+    showToast('PDF text inserted into note');
+});
+
                 // Categories (Composer & Edit)
                 ['composer', 'edit'].forEach(function (mode) {
                     document.getElementById(mode + '-categories').addEventListener('click', function (e) {
@@ -3135,11 +3707,19 @@ document.getElementById('ocr-insert-btn').addEventListener('click', function () 
                     var notes = getTargetNotesForBulk();
                     copyText(notes.map(function (n) { return n.title + '\n' + n.body; }).join('\n\n'));
                 });
-                document.getElementById('dd-export-pdf').addEventListener('click', function () { closeAllDropdowns(); openPdfModal(); });
-                document.getElementById('dd-export-doc').addEventListener('click', function () { closeAllDropdowns(); openPdfModal(); });
+               document.getElementById('dd-export-pdf').addEventListener('click', function () { closeAllDropdowns(); openPdfModal(null); });
+document.getElementById('dd-export-doc').addEventListener('click', function () { closeAllDropdowns(); openPdfModal(null); });
                 document.getElementById('dd-export-txt').addEventListener('click', function () { closeAllDropdowns(); exportTxtFile(); });
                 document.getElementById('pdf-download-btn').addEventListener('click', exportPdfFile);
                 document.getElementById('doc-download-btn').addEventListener('click', exportDocFile);
+                document.getElementById('txt-download-btn').addEventListener('click', function () {
+    exportTxtFile();
+    closeModal('pdf-modal');
+});
+                document.getElementById('exp-remove-header').addEventListener('change', function () {
+    document.getElementById('exp-header-fields').style.display = this.checked ? 'none' : 'grid';
+});
+
 
                 // Share Link modal
                 document.querySelectorAll('[data-share-perm]').forEach(function (b) {
@@ -3177,7 +3757,7 @@ document.getElementById('ocr-insert-btn').addEventListener('click', function () 
                 document.getElementById('dock-copy-btn').addEventListener('click', function () {
                     copyText(getSelectedNotes().map(function (n) { return n.title + '\n' + n.body; }).join('\n\n'));
                 });
-                document.getElementById('dock-export-btn').addEventListener('click', openPdfModal);
+                document.getElementById('dock-export-btn').addEventListener('click', function () { openPdfModal(null); });
                 document.getElementById('dock-trash-btn').addEventListener('click', function () {
                     var ids = state.selectedIds.slice();
                     if (state.filter === 'Trash') {
@@ -3208,8 +3788,16 @@ document.getElementById('ocr-insert-btn').addEventListener('click', function () 
                         return;
                     }
 
-                    var actBtn = e.target.closest('[data-card-action]');
-                    if (!actBtn) return;
+              var actBtn = e.target.closest('[data-card-action]');
+                    if (!actBtn) {
+                        if (e.target.closest('button, audio, .dropdown-menu')) return;
+                        var clickedCard = e.target.closest('.note-crystal');
+                        if (clickedCard) {
+                            var clickedNote = state.notes.find(function (n) { return n.id === clickedCard.getAttribute('data-id'); });
+                            if (clickedNote) openReadModal(clickedNote);
+                        }
+                        return;
+                    }
                     var cardEl = actBtn.closest('.note-crystal');
                     var id = cardEl ? cardEl.getAttribute('data-id') : null;
                     var note = state.notes.find(function (n) { return n.id === id; });
