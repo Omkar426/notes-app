@@ -2569,18 +2569,27 @@ function exportTxtFile() {
         return;
     }
 
-    var content = notes.map(function (n) {
-        var tags = (n.tags && n.tags.length) ? '\nTags: #' + n.tags.join(' #') : '';
-        return (n.title || 'Untitled Note') +
-            '\nCategory: ' + (n.category || 'Personal') +
-            tags +
-            '\nDate: ' + formatDate(n.createdAt) +
+    var opts = getExportOptions();
+    var header = (!opts.removeHeader && (opts.headerTitle || opts.dateStr))
+        ? (opts.headerTitle ? opts.headerTitle : '') + (opts.dateStr ? ' (' + opts.dateStr + ')' : '') + '\n========================================\n\n'
+        : '';
+
+    var content = header + notes.map(function (n) {
+        var meta = '';
+        if (!opts.removeTagline) {
+            var tags = (n.tags && n.tags.length) ? ' | #' + n.tags.join(' #') : '';
+            meta = '\nCategory: ' + (n.category || 'Personal') + tags + '\nDate: ' + formatDate(n.createdAt);
+        }
+        var bodyTxt = opts.removeSpace
+            ? String(n.body || '').replace(/\n{3,}/g, '\n\n').trim()
+            : String(n.body || '');
+
+        return (n.title || 'Untitled Note') + meta +
             '\n----------------------------------------\n' +
-            (n.body || '');
+            bodyTxt;
     }).join('\n\n========================================\n\n');
 
-    var fname = (notes.length === 1 ? sanitizeFilename(notes[0].title) : 'Leaf_Notes') + '.txt';
-    downloadFile(fname, '\ufeff' + content, 'text/plain;charset=utf-8');
+    downloadFile(opts.fnameBase + '.txt', '\ufeff' + content, 'text/plain;charset=utf-8');
     showToast('TXT downloaded');
 }
 
@@ -3709,8 +3718,7 @@ document.getElementById('pdf-text-insert-btn').addEventListener('click', functio
                 });
                document.getElementById('dd-export-pdf').addEventListener('click', function () { closeAllDropdowns(); openPdfModal(null); });
 document.getElementById('dd-export-doc').addEventListener('click', function () { closeAllDropdowns(); openPdfModal(null); });
-                document.getElementById('dd-export-txt').addEventListener('click', function () { closeAllDropdowns(); exportTxtFile(); });
-                document.getElementById('pdf-download-btn').addEventListener('click', exportPdfFile);
+document.getElementById('dd-export-txt').addEventListener('click', function () { closeAllDropdowns(); openPdfModal(null); });                document.getElementById('pdf-download-btn').addEventListener('click', exportPdfFile);
                 document.getElementById('doc-download-btn').addEventListener('click', exportDocFile);
                 document.getElementById('txt-download-btn').addEventListener('click', function () {
     exportTxtFile();
@@ -4043,4 +4051,3 @@ document.getElementById('dd-export-doc').addEventListener('click', function () {
 </body>
 </html>
 
-   
